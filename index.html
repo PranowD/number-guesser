@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Number guesser</title>
+<meta name="claude:search" content="A number guessing game. The page picks a secret number and you guess it by typing, using plus and minus buttons, or tapping and dragging on a number line that shrinks to show which numbers are still possible. Choose a range from 1 to 50 up to 1 to 1,000 and a rule such as even, odd, prime, perfect square or divisible by a random number. Gives higher or lower hints with playful text, a tries-versus-par meter, confetti on a win, and a light and dark theme. Similar to Hi-Lo or the higher or lower game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #E9EEF1;
+  --surface: #F6F8F9;
+  --ink: #16222E;
+  --muted: #566877;
+  --line: #B3C0CB;
+  --focus: #2D4BFF;
+  --cold: #3E78B2;
+  --warm: #C98410;
+  --hot: #D23B2A;
+  --win: #1F8A5B;
+  --err: #B3261E;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1A24;
+    --surface: #172431;
+    --ink: #E6EDF2;
+    --muted: #93A4B3;
+    --line: #3A4C5C;
+    --focus: #7F94FF;
+    --cold: #6FA6DB;
+    --warm: #E8A93A;
+    --hot: #F06A57;
+    --win: #46C48C;
+    --err: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1A24;
+  --surface: #172431;
+  --ink: #E6EDF2;
+  --muted: #93A4B3;
+  --line: #3A4C5C;
+  --focus: #7F94FF;
+  --cold: #6FA6DB;
+  --warm: #E8A93A;
+  --hot: #F06A57;
+  --win: #46C48C;
+  --err: #FF8A80;
+  color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 640px; margin: 0 auto; padding: 24px 20px 64px; }
+h1, .range, .stat b, .field, .go, .result h2 {
+  font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button, summary { font: inherit; color: inherit; cursor: pointer; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; letter-spacing: -0.01em; }
+.sub { margin: 0; color: var(--muted); }
+.icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.icon:hover { border-color: var(--ink); }
+
+/* setup */
+.setup { margin-top: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.setup summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; }
+.setup summary::-webkit-details-marker { display: none; }
+.setup summary b { font-weight: 600; }
+.setup summary span { color: var(--muted); font-size: 15px; margin-left: auto; text-align: right; }
+.setup summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 2px; transition: transform .2s; }
+.setup[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.setup-body { padding: 4px 0 18px; display: grid; gap: 14px; }
+.group { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-weight: 500; }
+.pill:hover { border-color: var(--ink); }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* board */
+.board {
+  margin-top: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 20px 14px;
+}
+.range { margin: 0 0 6px; font-size: clamp(30px, 8vw, 46px); font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
+.board.won .range { color: var(--win); }
+.rule { margin: 0 0 6px; font-weight: 600; }
+.rule[hidden] { display: none; }
+.trackwrap { padding: 0 14px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.board.won .trackwrap { cursor: default; }
+.track { position: relative; height: 104px; }
+.bar {
+  position: absolute; left: 0; right: 0; top: 56px; height: 10px; border-radius: 5px;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--line) 4px 5px);
+  border: 1px solid var(--line);
+}
+.live {
+  position: absolute; top: 56px; height: 10px; min-width: 8px; border-radius: 5px;
+  background: var(--focus);
+  transition: left .35s ease, width .35s ease, background-color .35s ease;
+}
+.board.won .live { background: var(--win); }
+.mk { position: absolute; top: 46px; width: 2px; height: 7px; margin-left: -1px; background: var(--line); border-radius: 1px; }
+.mk.on { background: var(--focus); }
+.board.won .mk.on { background: var(--win); }
+.tick { position: absolute; top: 72px; transform: translateX(-50%); font-size: 12px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.tick::before { content: ""; display: block; width: 1px; height: 6px; background: var(--line); margin: 0 auto 2px; }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+.board.won .hint { display: none; }
+
+.pin {
+  --c: var(--muted);
+  position: absolute; top: 0; height: 61px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+.pin.hot { --c: var(--hot); } .pin.warm { --c: var(--warm); } .pin.cold { --c: var(--cold); } .pin.win { --c: var(--win); } .pin.ghost { --c: var(--focus); }
+.pin .lab { font-weight: 600; font-size: 14px; line-height: 1; font-variant-numeric: tabular-nums; background: var(--surface); padding: 2px 4px; border-radius: 4px; }
+.pin .stem { flex: 1; width: 2px; background: var(--c); }
+.pin::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); border: 2px solid var(--surface); margin-bottom: -6px; }
+.pin.ghost .lab { border: 1px dashed var(--c); padding: 1px 5px; }
+.pin.ghost .stem { background: none; border-left: 2px dashed var(--c); width: 0; }
+.pin.ghost::after { background: var(--surface); border: 2px solid var(--c); }
+.pin.new { animation: drop .3s ease-out; }
+@keyframes drop { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+/* play */
+.play { margin-top: 24px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.entry { flex: 1 1 200px; display: flex; min-width: 0; }
+.step { flex: none; width: 48px; font-size: 24px; font-weight: 600; background: var(--surface); border: 2px solid var(--line); }
+.step:first-child { border-radius: 10px 0 0 10px; border-right: 0; }
+.step:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+.step:hover { background: var(--bg); }
+.field {
+  flex: 1; min-width: 0; width: 100%; font-size: 28px; font-weight: 700; padding: 8px 10px; text-align: center;
+  background: var(--surface); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 0;
+}
+.field:focus { border-color: var(--focus); outline: none; position: relative; z-index: 1; }
+.field.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.primary { background: var(--ink); color: var(--bg); border: 0; border-radius: 10px; padding: 0 28px; min-height: 52px; font-weight: 600; font-size: 17px; flex: 1 1 110px; }
+.primary:hover { opacity: .9; }
+.aux { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 4px; }
+.linkbtn { background: none; border: 0; padding: 10px 0 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: var(--ink); }
+.controls[hidden], .result[hidden] { display: none; }
+
+.feedback { margin-top: 16px; min-height: 68px; }
+.fb { --c: var(--muted); display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 10px; background: var(--surface); animation: pop .25s ease-out; }
+.fb.hot { --c: var(--hot); } .fb.warm { --c: var(--warm); } .fb.cold { --c: var(--cold); } .fb.err { --c: var(--err); }
+.fb.empty { border: 1px dashed var(--line); color: var(--muted); animation: none; }
+.fb .arrow { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: var(--bg); display: grid; place-items: center; }
+.fb .go { display: block; font-size: 22px; font-weight: 700; line-height: 1.15; }
+.fb .ph { display: block; color: var(--muted); }
+.fb .msg { color: var(--err); font-weight: 500; }
+@keyframes pop { from { transform: scale(.97); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+.tip { margin: 12px 0 0; color: var(--muted); max-width: 56ch; }
+
+.result { margin-top: 4px; padding: 16px 18px; border-left: 4px solid var(--win); background: var(--surface); border-radius: 0 10px 10px 0; }
+.result.lost { border-left-color: var(--muted); }
+.result h2 { margin: 0 0 4px; font-size: 22px; }
+.result p { margin: 0 0 14px; max-width: 56ch; }
+
+.history { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.history li { --c: var(--muted); display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px 3px 9px; font-variant-numeric: tabular-nums; }
+.history li.hot { --c: var(--hot); } .history li.warm { --c: var(--warm); } .history li.cold { --c: var(--cold); } .history li.win { --c: var(--win); }
+.history li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.history small { color: var(--muted); font-size: 13px; }
+
+.meter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-bottom: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); position: relative; }
+.dot.on { background: var(--ink); border-color: var(--ink); }
+.dot.on.over { background: var(--warm); border-color: var(--warm); }
+.dot.par::after { content: "par"; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.stat dt { color: var(--muted); font-size: 14px; }
+.stat dd { margin: 0; }
+.stat b { font-size: 30px; font-weight: 700; }
+
+.how { margin-top: 26px; color: var(--muted); }
+.how summary { font-weight: 600; color: var(--ink); }
+.how p { margin: 8px 0 0; max-width: 56ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.confetti span { position: absolute; top: -16px; width: 8px; height: 14px; border-radius: 2px; animation: fall 1.9s ease-in forwards; }
+@keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1>Guess the number</h1>
+      <p class="sub">I’ve picked a secret number. Every guess narrows the range.</p>
+    </div>
+    <button class="icon" id="theme" type="button" aria-label="Switch to dark mode" title="Switch theme">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <details class="setup" id="setup" open>
+    <summary><b>Game setup</b><span id="setupSum"></span></summary>
+    <div class="setup-body">
+      <div class="group" id="rangeGroup" role="group" aria-label="Range">
+        <button class="pill" type="button" data-max="50" aria-pressed="false">1 to 50</button>
+        <button class="pill" type="button" data-max="100" aria-pressed="true">1 to 100</button>
+        <button class="pill" type="button" data-max="500" aria-pressed="false">1 to 500</button>
+        <button class="pill" type="button" data-max="1000" aria-pressed="false">1 to 1,000</button>
+      </div>
+      <div class="group" id="ruleGroup" role="group" aria-label="Rule">
+        <button class="pill" type="button" data-rule="any" aria-pressed="true">Any number</button>
+        <button class="pill" type="button" data-rule="even" aria-pressed="false">Even</button>
+        <button class="pill" type="button" data-rule="odd" aria-pressed="false">Odd</button>
+        <button class="pill" type="button" data-rule="prime" aria-pressed="false">Prime</button>
+        <button class="pill" type="button" data-rule="square" aria-pressed="false">Perfect square</button>
+        <button class="pill" type="button" data-rule="div" aria-pressed="false">Divisible by a random number</button>
+        <button class="pill" type="button" data-rule="surprise" aria-pressed="false">Surprise me</button>
+      </div>
+    </div>
+  </details>
+
+  <section class="board" id="board">
+    <p class="range" id="range"></p>
+    <p class="rule" id="ruleText" hidden></p>
+    <div class="trackwrap" id="trackwrap">
+      <div class="track" id="track">
+        <div class="bar"></div>
+        <div class="live" id="live"></div>
+        <div id="marks"></div>
+        <div id="ticks"></div>
+        <div id="pins"></div>
+        <div id="ghost"></div>
+      </div>
+    </div>
+    <p class="hint">Tap or drag on the line to pick a number.</p>
+  </section>
+
+  <section class="play">
+    <div class="controls" id="controls">
+      <form id="form" autocomplete="off">
+        <label class="sr" for="guess">Your guess</label>
+        <div class="row">
+          <div class="entry">
+            <button class="step" id="minus" type="button" aria-label="Decrease guess">−</button>
+            <input class="field" id="guess" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Guess">
+            <button class="step" id="plus" type="button" aria-label="Increase guess">+</button>
+          </div>
+          <button class="primary" type="submit">Guess</button>
+        </div>
+      </form>
+      <div class="aux">
+        <button class="linkbtn" id="suggest" type="button">Suggest a guess</button>
+        <button class="linkbtn" id="reveal" type="button">Reveal the answer</button>
+      </div>
+    </div>
+
+    <div class="result" id="result" hidden>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <button class="primary" id="again" type="button" style="padding:12px 24px;flex:none">Play again</button>
+    </div>
+
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <p class="tip" id="tip"></p>
+    <ul class="history" id="history" aria-label="Your guesses"></ul>
+
+    <div class="meter" id="meter" aria-hidden="true"></div>
+    <dl class="stats">
+      <div class="stat"><dt>Tries</dt><dd><b id="sTries">0</b></dd></div>
+      <div class="stat"><dt>Numbers left</dt><dd><b id="sLeft">0</b></dd></div>
+      <div class="stat"><dt>Par</dt><dd><b id="sPar">7</b></dd></div>
+      <div class="stat"><dt>Best</dt><dd><b id="sBest">–</b></dd></div>
+    </dl>
+
+    <details class="how">
+      <summary>How to play</summary>
+      <p>Guess the secret number. After each guess you learn whether to go higher or lower, and how close you are. The blue part of the line shows the numbers still possible. Par is the most tries that perfect play ever needs: always guess the middle of what’s left.</p>
+    </details>
+  </section>
+</main>
+
+<script>
+(function () {
+  var TICK_STEP = { 50: 10, 100: 10, 500: 100, 1000: 100 };
+  var RULE_NAMES = { any: 'any number', even: 'even numbers', odd: 'odd numbers', prime: 'prime numbers', square: 'perfect squares', div: 'divisible by a random number', surprise: 'a surprise rule' };
+  var UP = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var DOWN = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var TEMP_WORDS = {
+    hot:  ['Scorching! You’re right on top of it.', 'Boiling! One nudge away.', 'So close you can smell it.'],
+    warm: ['Getting warmer. You’re circling it.', 'You’re in the neighborhood.', 'Right street, wrong house.'],
+    cold: ['Freezing. You’re way off.', 'Ice cold. Try a bolder move.', 'Frosty. Nowhere near it.']
+  };
+
+  var max = 100, ruleId = 'any', rule = null, pool = [], secret = 0, lo = 1, hi = 100;
+  var guesses = [], over = false, revealed = false, justAdded = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elRange = $('range'), elRuleText = $('ruleText'), elLive = $('live'), elTicks = $('ticks'), elPins = $('pins'), elMarks = $('marks'), elGhost = $('ghost');
+  var elInput = $('guess'), elFeedback = $('feedback'), elTip = $('tip'), elHistory = $('history'), elMeter = $('meter');
+  var elBoard = $('board'), elControls = $('controls'), elResult = $('result'), elTrackWrap = $('trackwrap'), elTrack = $('track');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function pct(n) { return (n - 1) / (max - 1) * 100; }
+  function par() { return Math.max(1, Math.ceil(Math.log2(pool.length))); }
+  function plural(n) { return n === 1 ? 'try' : 'tries'; }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+  function pickWord(t) { var a = TEMP_WORDS[t]; return a[Math.floor(Math.random() * a.length)]; }
+
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (var i = 2; i * i <= n; i++) if (n % i === 0) return false;
+    return true;
+  }
+
+  function makeRule(id) {
+    if (id === 'surprise') {
+      var ids = ['even', 'odd', 'prime', 'square', 'div'];
+      id = ids[Math.floor(Math.random() * ids.length)];
+    }
+    switch (id) {
+      case 'even':   return { key: 'even',  test: function (n) { return n % 2 === 0; }, text: 'It’s an even number.', short: 'even' };
+      case 'odd':    return { key: 'odd',   test: function (n) { return n % 2 === 1; }, text: 'It’s an odd number.', short: 'odd' };
+      case 'prime':  return { key: 'prime', test: isPrime, text: 'It’s a prime number.', short: 'prime' };
+      case 'square': return { key: 'square', test: function (n) { var r = Math.round(Math.sqrt(n)); return r * r === n; }, text: 'It’s a perfect square.', short: 'a perfect square' };
+      case 'div':
+        var x = 3 + Math.floor(Math.random() * 7);
+        return { key: 'div' + x, test: function (n) { return n % x === 0; }, text: 'It’s divisible by ' + x + '.', short: 'divisible by ' + x };
+      default:       return { key: 'any', test: function () { return true; }, text: '', short: '' };
+    }
+  }
+
+  function cands() { return pool.filter(function (n) { return n >= lo && n <= hi; }); }
+  function middle(c) { return c[Math.floor((c.length - 1) / 2)]; }
+  function temp(diff) {
+    var hot = Math.max(1, Math.round(max * 0.05));
+    var warm = Math.max(2, Math.round(max * 0.15));
+    return diff <= hot ? 'hot' : diff <= warm ? 'warm' : 'cold';
+  }
+
+  /* storage helpers */
+  function bestKey() { return 'numguess-best-' + max + '-' + rule.key; }
+  function getBest() { try { var v = localStorage.getItem(bestKey()); return v ? parseInt(v, 10) : null; } catch (e) { return null; } }
+  function setBest(n) { try { localStorage.setItem(bestKey(), String(n)); } catch (e) {} }
+  function saveSettings() { try { localStorage.setItem('numguess-settings', JSON.stringify({ max: max, rule: ruleId })); } catch (e) {} }
+  function loadSettings() {
+    try {
+      var s = JSON.parse(localStorage.getItem('numguess-settings') || 'null');
+      if (s && TICK_STEP[s.max] && RULE_NAMES[s.rule]) { max = s.max; ruleId = s.rule; }
+    } catch (e) {}
+  }
+  function syncSetupButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('#rangeGroup button'), function (b) {
+      b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-max'), 10) === max ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#ruleGroup button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-rule') === ruleId ? 'true' : 'false');
+    });
+    $('setupSum').textContent = '1 to ' + fmt(max) + ', ' + RULE_NAMES[ruleId];
+  }
+
+  /* theme */
+  function effectiveDark() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function syncThemeLabel() {
+    $('theme').setAttribute('aria-label', effectiveDark() ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  try { var savedTheme = localStorage.getItem('numguess-theme'); if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme); } catch (e) {}
+  $('theme').addEventListener('click', function () {
+    var next = effectiveDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('numguess-theme', next); } catch (e) {}
+    syncThemeLabel();
+  });
+
+  /* feedback */
+  function say(html) { elFeedback.innerHTML = html; }
+  function sayEmpty() { say('<div class="fb empty">Your hint will show up here.</div>'); }
+  function sayError(msg) {
+    say('<div class="fb err"><span class="msg">' + msg + '</span></div>');
+    elInput.classList.remove('shake');
+    void elInput.offsetWidth;
+    elInput.classList.add('shake');
+  }
+  function sayHint(t, up) {
+    say('<div class="fb ' + t + '"><span class="arrow">' + (up ? UP : DOWN) + '</span><div><span class="go">' + (up ? 'Go higher.' : 'Go lower.') + '</span><span class="ph">' + pickWord(t) + '</span></div></div>');
+  }
+  function sayInfo(msg) { say('<div class="fb"><span>' + msg + '</span></div>'); }
+
+  function buildTicks() {
+    var step = TICK_STEP[max], vals = [1];
+    for (var v = step; v < max; v += step) { if (pct(v) > 6 && pct(v) < 94) vals.push(v); }
+    vals.push(max);
+    elTicks.innerHTML = '';
+    vals.forEach(function (n) {
+      var t = document.createElement('div');
+      t.className = 'tick';
+      t.style.left = pct(n) + '%';
+      t.textContent = fmt(n);
+      elTicks.appendChild(t);
+    });
+  }
+
+  function renderTip(extra) {
+    if (over) { elTip.textContent = ''; return; }
+    var c = cands(), m = middle(c), base;
+    var what = rule.key === 'any' ? 'are possible' : 'fit the rule';
+    if (!guesses.length) base = 'Tip: ' + fmt(c.length) + ' numbers ' + what + '. Start with the middle one, ' + m + ', to rule out about half.';
+    else if (c.length <= 3) base = 'Only ' + c.length + ' ' + (c.length === 1 ? 'number is' : 'numbers are') + ' left. Pick any of them.';
+    else base = 'Tip: ' + fmt(c.length) + ' numbers still ' + what + '. The middle one is ' + m + '.';
+    elTip.textContent = (extra ? extra + ' ' : '') + base;
+  }
+
+  function renderGhost() {
+    elGhost.innerHTML = '';
+    var v = elInput.value.trim();
+    if (over || !/^[0-9]+$/.test(v)) return;
+    var n = Number(v);
+    if (n < 1 || n > max || guesses.some(function (x) { return x.n === n; })) return;
+    var p = document.createElement('div');
+    p.className = 'pin ghost';
+    p.style.left = pct(n) + '%';
+    var lab = document.createElement('span');
+    lab.className = 'lab'; lab.textContent = n; lab.style.marginTop = '0px';
+    var stem = document.createElement('span');
+    stem.className = 'stem';
+    p.appendChild(lab); p.appendChild(stem);
+    elGhost.appendChild(p);
+  }
+
+  function renderMeter() {
+    var p = par(), tries = guesses.length;
+    var total = Math.min(24, Math.max(p + 2, tries + (over ? 0 : 1)));
+    elMeter.innerHTML = '';
+    for (var i = 0; i < total; i++) {
+      var d = document.createElement('span');
+      d.className = 'dot' + (i < tries ? ' on' : '') + (i >= p ? ' over' : '') + (i === p - 1 ? ' par' : '');
+      elMeter.appendChild(d);
+    }
+  }
+
+  function addPin(n, t, i, isNew) {
+    var p = document.createElement('div');
+    p.className = 'pin ' + t + (isNew ? ' new' : '');
+    p.style.left = pct(n) + '%';
+    var lab = document.createElement('span');
+    lab.className = 'lab'; lab.textContent = n; lab.style.marginTop = (i % 2 ? 0 : 16) + 'px';
+    var stem = document.createElement('span');
+    stem.className = 'stem';
+    p.appendChild(lab); p.appendChild(stem);
+    elPins.appendChild(p);
+  }
+
+  function render() {
+    if (over) elRange.textContent = revealed ? 'The number was ' + secret + '.' : 'It was ' + secret + '.';
+    else if (lo === hi) elRange.textContent = 'It has to be ' + lo + '.';
+    else elRange.textContent = 'It’s between ' + fmt(lo) + ' and ' + fmt(hi) + '.';
+
+    elRuleText.hidden = rule.key === 'any';
+    elRuleText.textContent = rule.text;
+
+    elBoard.classList.toggle('won', over);
+    elLive.style.left = pct(lo) + '%';
+    elLive.style.width = Math.max(pct(hi) - pct(lo), 0) + '%';
+
+    elMarks.innerHTML = '';
+    if (pool.length < max && pool.length <= 250) {
+      pool.forEach(function (n) {
+        var k = document.createElement('div');
+        k.className = 'mk' + (n >= lo && n <= hi ? ' on' : '');
+        k.style.left = pct(n) + '%';
+        elMarks.appendChild(k);
+      });
+    }
+
+    elPins.innerHTML = '';
+    guesses.forEach(function (g, i) { addPin(g.n, g.temp, i, justAdded && i === guesses.length - 1); });
+    if (revealed) addPin(secret, 'win', guesses.length, true);
+    justAdded = false;
+    renderGhost();
+
+    elHistory.innerHTML = '';
+    guesses.forEach(function (g) {
+      var li = document.createElement('li');
+      li.className = g.temp;
+      var s = document.createElement('span'); s.textContent = g.n;
+      var sm = document.createElement('small');
+      sm.textContent = g.temp === 'win' ? 'correct' : (g.n < secret ? 'too low' : 'too high');
+      li.appendChild(s); li.appendChild(sm);
+      elHistory.appendChild(li);
+    });
+
+    $('sTries').textContent = guesses.length;
+    $('sLeft').textContent = over ? 1 : fmt(cands().length);
+    $('sPar').textContent = par();
+    var b = getBest();
+    $('sBest').textContent = b ? b : '–';
+    renderMeter();
+  }
+
+  function reset(note) {
+    rule = makeRule(ruleId);
+    pool = [];
+    for (var n = 1; n <= max; n++) if (rule.test(n)) pool.push(n);
+    secret = pool[Math.floor(Math.random() * pool.length)];
+    lo = pool[0]; hi = pool[pool.length - 1];
+    guesses = []; over = false; revealed = false; justAdded = false;
+    elInput.value = '';
+    elControls.hidden = false;
+    elResult.hidden = true;
+    syncSetupButtons();
+    buildTicks();
+    if (note) sayInfo(note); else sayEmpty();
+    renderTip();
+    render();
+  }
+
+  function confetti() {
+    if (reduceMotion) return;
+    var host = document.createElement('div');
+    host.className = 'confetti';
+    var colors = ['--win', '--focus', '--warm', '--hot', '--cold'];
+    for (var i = 0; i < 40; i++) {
+      var s = document.createElement('span');
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.background = 'var(' + colors[i % colors.length] + ')';
+      s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+      s.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      host.appendChild(s);
+    }
+    document.body.appendChild(host);
+    setTimeout(function () { if (host.parentNode) host.parentNode.removeChild(host); }, 2600);
+  }
+
+  function showResult(title, text, lost) {
+    $('resultTitle').textContent = title;
+    $('resultText').textContent = text;
+    elResult.className = 'result' + (lost ? ' lost' : '');
+    elControls.hidden = true;
+    elResult.hidden = false;
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    if (over) return;
+    var raw = elInput.value.trim(), g = Number(raw);
+    if (raw === '' || !/^[0-9]+$/.test(raw)) { sayError('Enter a whole number, like ' + middle(cands()) + '.'); return; }
+    if (g < 1 || g > max) { sayError('Pick a number from 1 to ' + fmt(max) + '.'); return; }
+    if (guesses.some(function (x) { return x.n === g; })) { sayError('You already tried ' + g + '. Pick a different number.'); return; }
+
+    var inRange = g >= lo && g <= hi;
+    var fitsRule = rule.test(g);
+    var t = g === secret ? 'win' : temp(Math.abs(g - secret));
+    guesses.push({ n: g, temp: t });
+    justAdded = true;
+    elInput.value = '';
+
+    if (g === secret) {
+      over = true; lo = hi = secret;
+      var n = guesses.length, p = par(), best = getBest(), isBest = !best || n < best;
+      if (isBest) setBest(n);
+      var text = n === 1 ? 'One try is pure luck. ' : '';
+      text += n <= p
+        ? 'That’s at or under par (' + p + '), the most tries perfect play ever needs.'
+        : 'That’s ' + (n - p) + ' over par (' + p + '), the most tries perfect play ever needs. Guessing the middle of what’s left each time keeps you at or under it.';
+      if (isBest) text += ' New best for this range and rule.';
+      showResult('You got it in ' + n + ' ' + plural(n) + '.', text, false);
+      sayEmpty();
+      elFeedback.innerHTML = '';
+      renderTip();
+      render();
+      confetti();
+      $('again').focus();
+      return;
+    }
+
+    if (g < secret) lo = Math.max(lo, g + 1); else hi = Math.min(hi, g - 1);
+    var c = cands();
+    lo = c[0]; hi = c[c.length - 1];
+
+    sayHint(t, g < secret);
+    var extra = '';
+    if (!inRange) extra = g + ' was already ruled out, so it didn’t narrow anything.';
+    else if (!fitsRule) extra = g + ' isn’t ' + rule.short + ', so it can’t be the answer, but it still narrows the range.';
+    renderTip(extra);
+    render();
+    elInput.focus();
+  }
+
+  function reveal() {
+    if (over) return;
+    over = true; revealed = true; lo = hi = secret;
+    showResult('The number was ' + secret + '.', 'Not this time. Start a new round with a fresh number.', true);
+    elFeedback.innerHTML = '';
+    renderTip();
+    render();
+    $('again').focus();
+  }
+
+  function step(d) {
+    if (over) return;
+    var v = parseInt(elInput.value, 10);
+    if (isNaN(v)) v = middle(cands()); else v += d;
+    v = Math.min(max, Math.max(1, v));
+    elInput.value = v;
+    renderGhost();
+  }
+
+  /* number line: tap or drag to pick */
+  var dragging = false;
+  function pickFromEvent(e) {
+    var r = elTrack.getBoundingClientRect();
+    var f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    var target = Math.round(1 + f * (max - 1));
+    var c = cands(), best = c[0];
+    c.forEach(function (n) { if (Math.abs(n - target) < Math.abs(best - target)) best = n; });
+    elInput.value = best;
+    renderGhost();
+  }
+  elTrackWrap.addEventListener('pointerdown', function (e) {
+    if (over) return;
+    dragging = true;
+    try { elTrackWrap.setPointerCapture(e.pointerId); } catch (err) {}
+    pickFromEvent(e);
+  });
+  elTrackWrap.addEventListener('pointermove', function (e) { if (dragging) pickFromEvent(e); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    elTrackWrap.addEventListener(ev, function () { dragging = false; });
+  });
+
+  $('form').addEventListener('submit', submit);
+  elInput.addEventListener('input', renderGhost);
+  elInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp') { e.preventDefault(); step(e.shiftKey ? 10 : 1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); step(e.shiftKey ? -10 : -1); }
+  });
+  $('plus').addEventListener('click', function () { step(1); });
+  $('minus').addEventListener('click', function () { step(-1); });
+  $('suggest').addEventListener('click', function () {
+    elInput.value = middle(cands());
+    renderGhost();
+    elInput.focus();
+    elInput.select();
+  });
+  $('reveal').addEventListener('click', reveal);
+  $('again').addEventListener('click', function () { reset(); elInput.focus(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#rangeGroup button'), function (btn) {
+    btn.addEventListener('click', function () {
+      max = parseInt(btn.getAttribute('data-max'), 10);
+      saveSettings();
+      reset('New game: 1 to ' + fmt(max) + ', ' + RULE_NAMES[ruleId] + '.');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#ruleGroup button'), function (btn) {
+    btn.addEventListener('click', function () {
+      ruleId = btn.getAttribute('data-rule');
+      saveSettings();
+      reset('New game: 1 to ' + fmt(max) + ', ' + RULE_NAMES[ruleId] + '.');
+    });
+  });
+
+  loadSettings();
+  syncThemeLabel();
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Number guesser</title>
-<meta name="claude:search" content="A number guessing game. The page picks a secret number and you guess it by typing, using plus and minus buttons, or tapping and dragging on a number line that shrinks to show which numbers are still possible. Choose a range from 1 to 50 up to 1 to 1,000 and a rule such as even, odd, prime, perfect square or divisible by a random number. Gives higher or lower hints with playful text, a tries-versus-par meter, confetti on a win, and a light and dark theme. Similar to Hi-Lo or the higher or lower game.">
+<meta name="claude:search" content="A number guessing game. The page picks a secret number and you guess it by typing, using plus and minus buttons, or tapping and dragging on a number line that shrinks to show which numbers are still possible. Has a Kids mode with Little and Big kid levels, kid-friendly number clues like count by 5s, mirror numbers and bunny numbers, a cute talking bear that reads hints aloud, a big number pad, a clapping baby celebration, stars and animal stickers, and a cartoon alarm clock that hurries the child. Choose a range from 1 to 50 up to 1 to 10,000 and a rule such as even, odd, prime, perfect square, perfect cube, power of 2, power of 10, Fibonacci, palindrome or divisible by a random number. Has a challenge mode with a try limit, a timer mode with a per-guess countdown and a tick beat, win streaks and stats, and a daily challenge that is the same puzzle for everyone with a shareable result. Playful higher or lower hints, a tries-versus-par meter, sound effects with a mute button, and fourteen themes, split into Classic themes and Kids themes such as ocean, jungle, rainbow, meadow and starry night, including neon arcade, deep space, forest and sunset. Similar to Hi-Lo or the higher or lower game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #E9EEF1;
@@ -56,11 +56,137 @@
   --err: #FF8A80;
   color-scheme: dark;
 }
+/* ---------- themes ---------- */
+body::before, body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; display: none; }
+
+:root[data-skin="neon"] {
+  --bg: #120B26;
+  --page: radial-gradient(ellipse at 50% -10%, #3B1A6E 0%, #120B26 62%);
+  --surface: #1B1236; --ink: #F4EBFF; --muted: #B7A6DB; --line: #4A3A7A;
+  --focus: #19E3FF; --cold: #4DA3FF; --warm: #FFC247; --hot: #FF3D8B; --win: #3DFFB0; --err: #FF6B8A;
+  color-scheme: dark;
+}
+:root[data-skin="neon"] body::before {
+  display: block; left: -50%; right: -50%; bottom: 0; top: auto; height: 62vh;
+  background:
+    linear-gradient(to right, rgba(25,227,255,.45) 1px, transparent 1px) 0 0 / 52px 52px,
+    linear-gradient(to bottom, rgba(255,61,139,.5) 1px, transparent 1px) 0 0 / 52px 52px;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 90%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 90%);
+  animation: gridmove 2.4s linear infinite;
+}
+:root[data-skin="neon"] body::after {
+  display: block; inset: 0;
+  background: radial-gradient(circle at 50% 100%, rgba(255,61,139,.28), transparent 48%);
+}
+@keyframes gridmove { to { background-position: 52px 52px, 52px 52px; } }
+:root[data-skin="neon"] h1 { text-shadow: 0 0 18px rgba(25,227,255,.55); }
+:root[data-skin="neon"] .board { border-color: rgba(25,227,255,.45); box-shadow: 0 0 0 1px rgba(25,227,255,.15), 0 0 32px rgba(25,227,255,.18); }
+:root[data-skin="neon"] .primary { background: var(--focus); color: #07111F; box-shadow: 0 0 18px rgba(25,227,255,.55); }
+:root[data-skin="neon"] .pill[aria-pressed="true"] { background: var(--focus); color: #07111F; border-color: var(--focus); }
+:root[data-skin="neon"] .live { box-shadow: 0 0 12px var(--focus); }
+
+:root[data-skin="space"] {
+  --bg: #060A1A;
+  --page: radial-gradient(ellipse at 15% 0%, #1B2460 0%, transparent 55%), radial-gradient(ellipse at 95% 35%, #3A1B5E 0%, transparent 50%), #060A1A;
+  --surface: #0E1530; --ink: #E8EEFF; --muted: #9FB0DB; --line: #2C3A66;
+  --focus: #8AA2FF; --cold: #6FB0FF; --warm: #FFC96B; --hot: #FF6F7F; --win: #5CE3B0; --err: #FF8A9A;
+  color-scheme: dark;
+}
+:root[data-skin="space"] body::before {
+  display: block; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 90px 70px, #fff, transparent),
+    radial-gradient(1px 1px at 160px 120px, #CFE3FF, transparent),
+    radial-gradient(2px 2px at 220px 40px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 150px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 250px 170px, #FFE8C2, transparent);
+  background-size: 280px 200px;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+:root[data-skin="space"] body::after {
+  display: block; inset: auto 5vw 7vh auto; width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #A9BBFF, #3A4AA8 55%, #12184A 100%);
+  box-shadow: inset -16px -12px 30px rgba(0,0,0,.55), 0 0 44px rgba(138,162,255,.28);
+  animation: floaty 7s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: .4; } to { opacity: 1; } }
+@keyframes floaty { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+:root[data-skin="space"] .board { box-shadow: 0 0 40px rgba(138,162,255,.12); }
+:root[data-skin="space"] .primary { background: var(--focus); color: #060A1A; }
+:root[data-skin="space"] .pill[aria-pressed="true"] { background: var(--focus); color: #060A1A; border-color: var(--focus); }
+
+:root[data-skin="forest"] {
+  --bg: #DDEBDD;
+  --page: linear-gradient(#EAF3E4, #CFE3CF);
+  --surface: #F3F9F1; --ink: #13301F; --muted: #4A6853; --line: #A3BFA9;
+  --focus: #1C7C8C; --cold: #3E78B2; --warm: #B87A10; --hot: #C23A2A; --win: #2E8B3E; --err: #A82A22;
+  color-scheme: light;
+}
+:root[data-skin="forest"] body::before {
+  display: block; inset: 0;
+  background:
+    radial-gradient(circle at 18% 30%, rgba(255,214,90,.8) 0 3px, transparent 5px),
+    radial-gradient(circle at 72% 22%, rgba(255,214,90,.7) 0 2px, transparent 4px),
+    radial-gradient(circle at 42% 68%, rgba(255,214,90,.75) 0 3px, transparent 5px),
+    radial-gradient(circle at 88% 74%, rgba(255,214,90,.7) 0 2px, transparent 4px),
+    radial-gradient(circle at 8% 82%, rgba(255,214,90,.7) 0 2px, transparent 4px);
+  animation: drift 7s ease-in-out infinite alternate;
+}
+:root[data-skin="forest"] body::after {
+  display: block; left: 0; right: 0; bottom: 0; top: auto; height: 48px;
+  background:
+    linear-gradient(45deg, rgba(46,107,69,.18) 25%, transparent 25%) 0 100% / 96px 96px repeat-x,
+    linear-gradient(315deg, rgba(46,107,69,.18) 25%, transparent 25%) 0 100% / 96px 96px repeat-x,
+    linear-gradient(45deg, rgba(30,80,50,.22) 25%, transparent 25%) 24px 100% / 48px 48px repeat-x,
+    linear-gradient(315deg, rgba(30,80,50,.22) 25%, transparent 25%) 24px 100% / 48px 48px repeat-x;
+}
+@keyframes drift { from { transform: translate(0, 0); opacity: .55; } to { transform: translate(14px, -18px); opacity: 1; } }
+
+:root[data-skin="sunset"] {
+  --bg: #1E1238;
+  --page: linear-gradient(#1E1238 0%, #3A1B54 55%, #5A2560 100%);
+  --surface: #2A1A4A; --ink: #FFF1E6; --muted: #DDBFCB; --line: #6A4C7E;
+  --focus: #FF9F5A; --cold: #7FB2FF; --warm: #FFCB6B; --hot: #FF5C7A; --win: #5BE3A8; --err: #FF8FA3;
+  color-scheme: dark;
+}
+:root[data-skin="sunset"] body::before {
+  display: block; inset: 0;
+  background:
+    radial-gradient(circle 64px at 50% calc(100% - 6px), #FFB36B 0 96%, transparent 100%),
+    radial-gradient(circle at 50% 100%, rgba(255,140,80,.42) 0, rgba(255,90,120,.2) 26%, transparent 52%);
+  animation: glow 6s ease-in-out infinite alternate;
+}
+:root[data-skin="sunset"] body::after {
+  display: block; left: 0; right: 0; bottom: 0; top: auto; height: 48px;
+  background:
+    linear-gradient(45deg, rgba(60,20,70,.7) 25%, transparent 25%) 0 100% / 96px 96px repeat-x,
+    linear-gradient(315deg, rgba(60,20,70,.7) 25%, transparent 25%) 0 100% / 96px 96px repeat-x,
+    linear-gradient(45deg, rgba(12,5,26,.85) 25%, transparent 25%) 24px 100% / 48px 48px repeat-x,
+    linear-gradient(315deg, rgba(12,5,26,.85) 25%, transparent 25%) 24px 100% / 48px 48px repeat-x;
+}
+@keyframes glow { from { opacity: .75; } to { opacity: 1; } }
+:root[data-skin="sunset"] .primary { background: var(--focus); color: #1E1238; }
+:root[data-skin="sunset"] .pill[aria-pressed="true"] { background: var(--focus); color: #1E1238; border-color: var(--focus); }
+
+/* theme picker */
+.top { position: relative; }
+.themes { position: absolute; right: 0; top: 52px; z-index: 10; width: min(300px, 100%); display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.28); }
+.themes[hidden] { display: none; }
+.skin { display: grid; gap: 6px; padding: 6px; background: transparent; border: 2px solid transparent; border-radius: 10px; text-align: left; font-weight: 500; }
+.skin:hover { border-color: var(--line); }
+.skin[aria-pressed="true"] { border-color: var(--focus); }
+.sw { display: block; height: 44px; border-radius: 7px; border: 1px solid var(--line); }
+
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 *, *::before, *::after { box-sizing: inherit; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--page, var(--bg));
+  background-attachment: fixed;
   color: var(--ink);
   font: 16px/1.5 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -210,42 +336,456 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- v3 additions ---------- */
+.cap { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cap.dn { margin: 10px 0 0; font-weight: 500; font-size: 14px; max-width: 56ch; }
+.cap[hidden] { display: none; }
+.opts { display: grid; gap: 14px; }
+.opts[hidden] { display: none; }
+.badge { display: inline-block; margin: 0 0 10px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.badge[hidden] { display: none; }
+.info { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 6px; padding: 0; border: 1.5px solid var(--muted); border-radius: 50%; background: none; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; vertical-align: 1px; }
+.info:hover, .info[aria-expanded="true"] { color: var(--ink); border-color: var(--ink); }
+.note { margin: 14px 0 0; padding: 12px 14px; border-left: 4px solid var(--focus); background: var(--surface); border-radius: 0 10px 10px 0; max-width: 56ch; }
+.note[hidden] { display: none; }
+.record { margin-top: 18px; }
+.record summary { font-weight: 600; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin-top: 12px; }
+.rec-grid b { font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif; font-size: 26px; font-variant-numeric: tabular-nums; }
+.rec-grid small { display: block; color: var(--muted); font-size: 13px; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btns .primary { flex: none; padding: 12px 24px; min-height: 0; }
+.ghostbtn { background: transparent; border: 2px solid var(--ink); color: var(--ink); border-radius: 10px; padding: 10px 22px; font-weight: 600; }
+.ghostbtn:hover { background: var(--bg); }
+.next { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.next:empty { display: none; }
+.sharebox { display: block; width: 100%; margin: 0 0 12px; padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; }
+.sharebox[hidden] { display: none; }
+.tools { display: flex; gap: 8px; flex: none; }
+#sound .soff { display: none; }
+#sound[aria-pressed="false"] .son { display: none; }
+#sound[aria-pressed="false"] .soff { display: block; }
+.clock { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.clock[hidden] { display: none; }
+.ctime { font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2ch; }
+.cbar { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.cbar i { display: block; height: 100%; width: 100%; background: var(--focus); transition: width .2s linear; }
+.clock.low .cbar i { background: var(--hot); }
+.clock.low .ctime { color: var(--hot); }
+.startbox { margin-bottom: 4px; padding: 16px 18px; border: 1px dashed var(--line); border-radius: 10px; }
+.startbox[hidden] { display: none; }
+.startbox p { margin: 0 0 12px; max-width: 56ch; }
+.startbox .primary { padding: 12px 28px; min-height: 0; flex: none; }
+.confetti-cv { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+.result.winpop { animation: resultpop .55s cubic-bezier(.2, 1.4, .4, 1) .55s both; }
+@keyframes resultpop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.group[hidden] { display: none; }
+.ctime { display: inline-block; transform-origin: left center; }
+.clock.beat .ctime { animation: beatpulse .25s ease-out; }
+@keyframes beatpulse { from { transform: scale(1.3); } to { transform: scale(1); } }
+
+/* ---------- candy theme ---------- */
+:root[data-skin="candy"] {
+  --bg: #DFF3FF;
+  --page: linear-gradient(#BFE8FF 0%, #E9F7FF 55%, #FFE3F1 100%);
+  --surface: #FFFFFF; --ink: #2B2350; --muted: #625A94; --line: #B9AEE8;
+  --focus: #7A5CFF; --cold: #2F9BEA; --warm: #E58A00; --hot: #E8325A; --win: #1FA971; --err: #C2255C;
+  color-scheme: light;
+}
+:root[data-skin="candy"] body::before {
+  display: block; inset: 0; opacity: .85;
+  background:
+    radial-gradient(circle at 10% 18%, #fff 0 22px, transparent 23px),
+    radial-gradient(circle at 14% 16%, #fff 0 30px, transparent 31px),
+    radial-gradient(circle at 19% 19%, #fff 0 24px, transparent 25px),
+    radial-gradient(circle at 80% 30%, #fff 0 20px, transparent 21px),
+    radial-gradient(circle at 85% 28%, #fff 0 28px, transparent 29px),
+    radial-gradient(circle at 90% 31%, #fff 0 20px, transparent 21px);
+  animation: cloudy 30s ease-in-out infinite alternate;
+}
+@keyframes cloudy { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+
+/* ---------- kids mode ---------- */
+.kids-only { display: none; }
+html[data-mode="kids"] .kids-only { display: block; }
+html[data-mode="kids"] .mascot-row { display: flex; }
+.numpad { display: grid; }
+.numpad[hidden], html[data-mode="kids"] .numpad[hidden] { display: none; }
+html:not([data-mode="kids"]) .numpad button { height: 52px; font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif; font-size: 24px; font-weight: 700; border-width: 2px; border-radius: 10px; box-shadow: 0 3px 0 var(--line); }
+html[data-pad="on"] .row > .primary { display: none; }
+html[data-mode="kids"] .clockchar { display: block; }
+html[data-mode="kids"] #setup, html[data-mode="kids"] .stats, html[data-mode="kids"] #parNote, html[data-mode="kids"] .record,
+html[data-mode="kids"] .how, html[data-mode="kids"] .meter, html[data-mode="kids"] .tip, html[data-mode="kids"] #reveal,
+html[data-mode="kids"] .step, html[data-mode="kids"] #copy, html[data-mode="kids"] #copyMsg,
+html[data-mode="kids"] #toPractice { display: none; }
+
+html[data-mode="kids"] body { font-family: 'Baloo 2', 'Instrument Sans', system-ui, sans-serif; font-size: 18px; }
+html[data-mode="kids"] h1, html[data-mode="kids"] .range, html[data-mode="kids"] .field, html[data-mode="kids"] .go,
+html[data-mode="kids"] .result h2, html[data-mode="kids"] .ctime { font-family: 'Baloo 2', 'Bricolage Grotesque', system-ui, sans-serif; }
+html[data-mode="kids"] h1 { font-weight: 800; }
+html[data-mode="kids"] .board { border-radius: 28px; border-width: 3px; }
+html[data-mode="kids"] .pill { padding: 10px 18px; font-size: 18px; font-weight: 600; border-width: 2px; }
+html[data-mode="kids"] .primary { border-radius: 18px; font-size: 22px; font-weight: 800; padding: 12px 30px; }
+html[data-mode="kids"] .field { font-size: 46px; font-weight: 800; border-radius: 20px; border-width: 3px; padding: 6px 14px; }
+html[data-mode="kids"] .entry { flex-basis: 100%; }
+html[data-mode="kids"] .fb { border-radius: 20px; border-left-width: 8px; }
+html[data-mode="kids"] .fb .go { font-size: 28px; }
+html[data-mode="kids"] .fb .ph { font-size: 20px; color: var(--ink); font-weight: 600; }
+html[data-mode="kids"] .result { border-radius: 0 24px 24px 0; border-left-width: 8px; }
+html[data-mode="kids"] .result h2 { font-size: 32px; }
+html[data-mode="kids"] .history li { font-size: 18px; border-width: 2px; }
+html[data-mode="kids"] .ctime { font-size: 40px; }
+html[data-mode="kids"] .linkbtn { font-size: 18px; }
+
+.mascot-row { align-items: center; gap: 14px; margin-bottom: 12px; }
+.mascot { flex: none; width: 96px; height: 104px; }
+.mascot svg { display: block; width: 100%; height: 100%; }
+.mascot.think svg { animation: bob 2.4s ease-in-out infinite; }
+.mascot.smile svg, .mascot.brr svg { animation: wiggle .5s ease-in-out; }
+.mascot.wow svg, .mascot.cheer svg { animation: hop .55s ease-out; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes hop { 0% { transform: translateY(0); } 40% { transform: translateY(-16px) scale(1.06); } 100% { transform: translateY(0); } }
+.bubble { position: relative; margin: 0; padding: 10px 16px; background: var(--bg); border: 3px solid var(--line); border-radius: 20px; font-weight: 600; font-size: 19px; line-height: 1.25; }
+.bubble::before { content: ""; position: absolute; left: -11px; top: 50%; width: 16px; height: 16px; background: var(--bg); border-left: 3px solid var(--line); border-bottom: 3px solid var(--line); transform: translateY(-50%) rotate(45deg); }
+
+.numpad { grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin: 14px 0 0; }
+.numpad button { height: 64px; font-family: 'Baloo 2', 'Instrument Sans', system-ui, sans-serif; font-size: 30px; font-weight: 800; background: var(--surface); border: 3px solid var(--line); border-radius: 18px; box-shadow: 0 4px 0 var(--line); }
+.numpad button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.numpad .gobtn { background: var(--win); border-color: var(--win); color: var(--bg); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+
+.clockchar { display: none; flex: none; width: 64px; }
+.clockchar svg { display: block; width: 64px; height: 72px; overflow: visible; }
+.ctwrap { display: flex; flex-direction: column; align-items: flex-start; min-width: 4.2ch; }
+.chint { display: none; font-size: 15px; font-weight: 700; color: var(--muted); line-height: 1.1; white-space: nowrap; }
+html[data-mode="kids"] .chint { display: block; }
+.cc-svg .eo, .cc-svg .mo, .cc-svg .sw, .cc-svg .zz, .cc-svg .ec { opacity: 0; }
+.cc-svg .eo, .cc-svg .ms { opacity: 1; }
+[data-s="sleep"] .cc-svg .eo { opacity: 0; } [data-s="sleep"] .cc-svg .ec { opacity: 1; } [data-s="sleep"] .cc-svg .zz { opacity: 1; animation: zfloat 1.6s ease-in-out infinite; }
+[data-s="hurry"] .cc-svg .ms, [data-s="ring"] .cc-svg .ms { opacity: 0; } [data-s="hurry"] .cc-svg .mo, [data-s="ring"] .cc-svg .mo { opacity: 1; } [data-s="hurry"] .cc-svg .sw { opacity: 1; animation: drip .6s ease-in infinite; }
+[data-s="run"] .legL { animation: swingA .5s linear infinite; } [data-s="run"] .legR { animation: swingB .5s linear infinite; }
+[data-s="run"] .armL { animation: swingB .5s linear infinite; } [data-s="run"] .armR { animation: swingA .5s linear infinite; }
+[data-s="run"] .cc-svg { animation: runbob .25s ease-in-out infinite; }
+[data-s="hurry"] .legL { animation: swingA .22s linear infinite; } [data-s="hurry"] .legR { animation: swingB .22s linear infinite; }
+[data-s="hurry"] .armL { animation: wavea .25s ease-in-out infinite; } [data-s="hurry"] .armR { animation: waveb .25s ease-in-out infinite; }
+[data-s="hurry"] .cc-svg { animation: shaky .2s linear infinite; }
+[data-s="ring"] .cc-svg { animation: ringjump .3s ease-in-out infinite; }
+[data-s="ring"] .bells { animation: bellwig .12s linear infinite; transform-origin: 50px 20px; }
+[data-s="ring"] .armL { animation: wavea .2s ease-in-out infinite; } [data-s="ring"] .armR { animation: waveb .2s ease-in-out infinite; }
+@keyframes swingA { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
+@keyframes swingB { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+@keyframes wavea { 0%, 100% { transform: rotate(60deg); } 50% { transform: rotate(150deg); } }
+@keyframes waveb { 0%, 100% { transform: rotate(-60deg); } 50% { transform: rotate(-150deg); } }
+@keyframes runbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes shaky { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2.5px) rotate(-3deg); } 75% { transform: translateX(2.5px) rotate(3deg); } }
+@keyframes ringjump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes bellwig { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes zfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes drip { 0% { transform: translateY(-2px); } 100% { transform: translateY(8px); } }
+
+.stars { font-size: 46px; letter-spacing: 6px; margin: 4px 0 6px; line-height: 1.1; }
+.stars .off { filter: grayscale(1); opacity: .28; }
+.sticker { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; font-weight: 700; font-size: 20px; }
+.sticker .big { font-size: 64px; line-height: 1; animation: hop .6s ease-out .3s both; }
+.stickers { margin-top: 18px; }
+.stickers summary { font-weight: 700; font-size: 20px; }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 10px; margin-top: 12px; }
+.sgrid span { font-size: 36px; text-align: center; line-height: 1; padding: 8px 0; background: var(--surface); border: 2px dashed var(--line); border-radius: 14px; opacity: .6; }
+.sgrid span.has { border-style: solid; opacity: 1; }
+
+.cele { position: fixed; inset: 0; z-index: 15; display: none; place-items: center; background: rgba(20, 10, 50, .5); cursor: pointer; }
+.cele.show { display: grid; }
+.cele-card { background: var(--surface); color: var(--ink); border: 4px solid var(--focus); border-radius: 34px; padding: 14px 30px 22px; text-align: center; max-width: min(88vw, 380px); animation: celein .45s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes celein { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.baby-svg { display: block; margin: 0 auto; width: min(58vw, 230px); height: auto; overflow: visible; }
+.babybob { animation: babybob .45s ease-in-out infinite; }
+.babyArmL { animation: clapL .45s ease-in-out infinite; }
+.babyArmR { animation: clapR .45s ease-in-out infinite; }
+.spark { animation: spark .45s linear infinite; }
+@keyframes babybob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes clapL { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(40deg); } }
+@keyframes clapR { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-40deg); } }
+@keyframes spark { 0%, 38% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } 70%, 100% { opacity: 0; transform: scale(1.5); } }
+.cele-text { margin: 6px 0 0; font: 800 44px/1.1 'Baloo 2', 'Instrument Sans', system-ui, sans-serif; color: var(--win); }
+.cele-sub { margin: 2px 0 0; font: 600 20px 'Baloo 2', 'Instrument Sans', system-ui, sans-serif; color: var(--muted); }
+.pill:disabled { opacity: .4; cursor: not-allowed; }
+html[data-mode="kids"] .rule { display: inline-block; margin: 0 0 10px; padding: 8px 14px; font-size: 19px; line-height: 1.3; border: 2px dashed var(--focus); border-radius: 16px; background: var(--bg); }
+html[data-mode="kids"] .rule[hidden] { display: none; }
+.sticker { flex-wrap: wrap; }
+.top { flex-wrap: wrap; }
+.tools { align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.themes { top: calc(100% + 8px); }
+.modeswitch { display: inline-flex; height: 42px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.modeswitch button { border: 0; background: transparent; padding: 0 14px; font-weight: 600; font-size: 15px; color: var(--muted); }
+.modeswitch button + button { border-left: 1px solid var(--line); }
+.modeswitch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+html[data-mode="kids"] .modeswitch { border-radius: 16px; border-width: 2px; }
+html[data-mode="kids"] .modeswitch button[aria-pressed="true"] { background: var(--focus); color: #fff; }
+.mascot { width: 110px; height: 120px; }
+
+/* ---------- kids themes ---------- */
+.skinset { display: contents; }
+.skinset[data-for="kids"] { display: none; }
+html[data-mode="kids"] .skinset[data-for="kids"] { display: contents; }
+html[data-mode="kids"] .skinset[data-for="classic"] { display: none; }
+.themes-cap { grid-column: 1 / -1; margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+:root[data-skin="ocean"] {
+  --bg: #D7F3FA;
+  --page: radial-gradient(circle at 20px 100%, rgba(80,170,200,.45) 0 20px, transparent 21px) 0 100% / 40px 40px repeat-x, linear-gradient(#CFF4FC 0%, #A8E4F2 60%, #86D3E6 100%);
+  --surface: #F4FCFF; --ink: #12324A; --muted: #3F6A84; --line: #93CCE0;
+  --focus: #0089B8; --cold: #3A6FE0; --warm: #D97E0C; --hot: #E0345A; --win: #08916B; --err: #C21F38;
+  color-scheme: light;
+}
+:root[data-skin="ocean"] body::before {
+  display: block; inset: 0;
+  background:
+    radial-gradient(circle at 12% 92%, rgba(255,255,255,.75) 0 6px, transparent 7px),
+    radial-gradient(circle at 15% 84%, rgba(255,255,255,.6) 0 4px, transparent 5px),
+    radial-gradient(circle at 86% 96%, rgba(255,255,255,.75) 0 8px, transparent 9px),
+    radial-gradient(circle at 89% 86%, rgba(255,255,255,.6) 0 5px, transparent 6px),
+    radial-gradient(circle at 52% 98%, rgba(255,255,255,.6) 0 6px, transparent 7px),
+    radial-gradient(circle at 60% 90%, rgba(255,255,255,.5) 0 3px, transparent 4px);
+  animation: bubbles 7s linear infinite;
+}
+:root[data-skin="ocean"] body::after { content: "🐠"; display: block; right: -70px; top: 62%; font-size: 36px; animation: swimL 20s linear infinite; }
+@keyframes bubbles { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-75vh); opacity: 0; } }
+@keyframes swimL { from { transform: translateX(0); } to { transform: translateX(calc(-100vw - 140px)); } }
+
+:root[data-skin="jungle"] {
+  --bg: #E3F4D3;
+  --page: linear-gradient(#EAF8DC, #CBEAB0);
+  --surface: #FBFFF4; --ink: #1E3A1A; --muted: #4E6B45; --line: #A9D08E;
+  --focus: #D9650A; --cold: #1C6FC4; --warm: #C98600; --hot: #D3341A; --win: #2B8A3E; --err: #C02626;
+  color-scheme: light;
+}
+:root[data-skin="jungle"] body::before {
+  display: block; inset: 0;
+  background:
+    radial-gradient(ellipse 120px 50px at 0% 8%, rgba(56,142,60,.35) 0 98%, transparent 100%),
+    radial-gradient(ellipse 90px 36px at 6% 16%, rgba(76,175,80,.3) 0 98%, transparent 100%),
+    radial-gradient(ellipse 130px 52px at 100% 30%, rgba(56,142,60,.3) 0 98%, transparent 100%),
+    radial-gradient(ellipse 100px 40px at 96% 40%, rgba(76,175,80,.28) 0 98%, transparent 100%),
+    radial-gradient(ellipse 140px 56px at 0% 96%, rgba(56,142,60,.3) 0 98%, transparent 100%);
+}
+:root[data-skin="jungle"] body::after { content: "🐒"; display: block; left: 14px; bottom: 10px; font-size: 44px; transform-origin: 50% 0; animation: swingy 2.6s ease-in-out infinite alternate; }
+@keyframes swingy { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+
+:root[data-skin="rainbow"] {
+  --bg: #F6F1FF;
+  --page: linear-gradient(#FDF7FF, #EFE9FF);
+  --surface: #FFFFFF; --ink: #2D1F4A; --muted: #66588A; --line: #D3C7F2;
+  --focus: #D6336C; --cold: #3B5BDB; --warm: #D97706; --hot: #E03131; --win: #2B8A3E; --err: #C2255C;
+  color-scheme: light;
+}
+:root[data-skin="rainbow"] body::before {
+  display: block; left: 50%; top: auto; bottom: -45vmin; width: 95vmin; height: 95vmin; border-radius: 50%; transform: translateX(-50%); opacity: .5;
+  background: radial-gradient(circle, transparent 0 44%, #B197FC 44% 49%, #74C0FC 49% 54%, #8CE99A 54% 59%, #FFE066 59% 64%, #FFA94D 64% 69%, #FF8787 69% 74%, transparent 74%);
+}
+:root[data-skin="rainbow"] body::after { content: "☁️      ☁️"; display: block; left: 0; right: 0; top: 70px; text-align: center; font-size: 42px; opacity: .9; animation: cloudy 18s ease-in-out infinite alternate; }
+
+:root[data-skin="meadow"] {
+  --bg: #E6F7FF;
+  --page: linear-gradient(#BDE6FF 0%, #E6F7FF 55%, #CFF0B0 78%, #A6DD7C 100%);
+  --surface: #FFFFFF; --ink: #1F3417; --muted: #4F6B43; --line: #B7DB9C;
+  --focus: #E07B00; --cold: #1C7ED6; --warm: #C77700; --hot: #D9381E; --win: #2B8A3E; --err: #C02626;
+  color-scheme: light;
+}
+:root[data-skin="meadow"] body::before {
+  display: block; top: 20px; right: 20px; left: auto; width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle, #FFE066 0 45%, rgba(255,224,102,.35) 46% 66%, transparent 67%);
+  animation: glow 4s ease-in-out infinite alternate;
+}
+:root[data-skin="meadow"] body::after { content: "🌼 🌷 🌻 🌼 🌷"; display: block; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 26px; word-spacing: 12vw; }
+
+:root[data-skin="starry"] {
+  --bg: #1B1F4B;
+  --page: radial-gradient(ellipse at 50% 0%, #2E3480 0%, #1B1F4B 62%);
+  --surface: #262B63; --ink: #FFF8E7; --muted: #C9C3E6; --line: #4A4F8C;
+  --focus: #FFD166; --cold: #8EC5FF; --warm: #FFC46B; --hot: #FF8FA3; --win: #6EE7B7; --err: #FF9AAE;
+  color-scheme: dark;
+}
+:root[data-skin="starry"] body::before {
+  display: block; inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 30px 40px, #FFF6C9, transparent),
+    radial-gradient(1.5px 1.5px at 120px 90px, #fff, transparent),
+    radial-gradient(2.5px 2.5px at 200px 30px, #FFE38A, transparent),
+    radial-gradient(1.5px 1.5px at 260px 150px, #fff, transparent),
+    radial-gradient(2px 2px at 80px 170px, #FFF6C9, transparent);
+  background-size: 300px 210px;
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+:root[data-skin="starry"] body::after { content: "🌙"; display: block; top: 18px; right: 22px; font-size: 54px; animation: floaty 6s ease-in-out infinite alternate; }
+:root[data-skin="starry"] .primary, :root[data-skin="starry"] .pill[aria-pressed="true"] { background: var(--focus); color: #1B1F4B; border-color: var(--focus); }
+
+/* the bear's mouth moves while it talks */
+.mascot .tm { opacity: 0; }
+.mascot.talking .rm { opacity: 0; }
+.mascot.talking .tm { opacity: 1; transform-box: fill-box; transform-origin: center; animation: talkmouth .2s ease-in-out infinite alternate; }
+@keyframes talkmouth { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
 </style>
 </head>
 <body>
 <main>
   <header class="top">
     <div>
-      <h1>Guess the number</h1>
-      <p class="sub">I’ve picked a secret number. Every guess narrows the range.</p>
+      <h1 id="title">Guess the number</h1>
+      <p class="sub" id="subtitle">I’ve picked a secret number. Every guess narrows the range.</p>
     </div>
-    <button class="icon" id="theme" type="button" aria-label="Switch to dark mode" title="Switch theme">
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    <div class="tools">
+      <div class="modeswitch" role="group" aria-label="Mode">
+        <button type="button" id="modeClassic" aria-pressed="true">Classic</button>
+        <button type="button" id="modeKids" aria-pressed="false">🧸 Kids</button>
+      </div>
+      <button class="icon" id="sound" type="button" aria-label="Sound effects" aria-pressed="true" title="Sound on or off">
+        <svg class="son" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="soff" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon" id="theme" type="button" aria-label="Choose theme" aria-expanded="false" aria-controls="themePanel" title="Themes">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1.3" fill="currentColor"/></svg>
     </button>
+    </div>
+    <div class="themes" id="themePanel" role="group" aria-label="Theme" hidden>
+      <div class="skinset" data-for="classic">
+        <p class="themes-cap">Classic themes</p>
+        <button class="skin" type="button" data-skin="auto" aria-pressed="true"><span class="sw" style="background:linear-gradient(135deg,#E9EEF1 50%,#0F1A24 50%)"></span>Auto</button>
+        <button class="skin" type="button" data-skin="daylight" aria-pressed="false"><span class="sw" style="background:radial-gradient(circle at 70% 50%,#2D4BFF 0 6px,transparent 7px),#E9EEF1"></span>Daylight</button>
+        <button class="skin" type="button" data-skin="midnight" aria-pressed="false"><span class="sw" style="background:radial-gradient(circle at 70% 50%,#7F94FF 0 6px,transparent 7px),#0F1A24"></span>Midnight</button>
+        <button class="skin" type="button" data-skin="neon" aria-pressed="false"><span class="sw" style="background:linear-gradient(135deg,#120B26 20%,#FF3D8B 62%,#19E3FF)"></span>Neon arcade</button>
+        <button class="skin" type="button" data-skin="space" aria-pressed="false"><span class="sw" style="background:radial-gradient(circle at 70% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 25% 65%,#fff 0 1px,transparent 2px),radial-gradient(circle at 80% 78%,#8AA2FF 0 7px,transparent 8px),#0E1530"></span>Deep space</button>
+        <button class="skin" type="button" data-skin="forest" aria-pressed="false"><span class="sw" style="background:linear-gradient(#EAF3E4,#7DB58A)"></span>Forest</button>
+        <button class="skin" type="button" data-skin="sunset" aria-pressed="false"><span class="sw" style="background:linear-gradient(#1E1238,#8A3A6E 60%,#FF8F5A)"></span>Sunset</button>
+      </div>
+      <div class="skinset" data-for="kids">
+        <p class="themes-cap">Kids themes</p>
+        <button class="skin" type="button" data-skin="candy" aria-pressed="false"><span class="sw" style="background:linear-gradient(#BFE8FF,#FFE3F1)"></span>🍬 Candy</button>
+        <button class="skin" type="button" data-skin="ocean" aria-pressed="false"><span class="sw" style="background:radial-gradient(circle at 70% 40%,#fff 0 3px,transparent 4px),linear-gradient(#CFF4FC,#7CCBE0)"></span>🐠 Ocean</button>
+        <button class="skin" type="button" data-skin="jungle" aria-pressed="false"><span class="sw" style="background:radial-gradient(ellipse 30px 12px at 10% 20%,#4CAF50 0 98%,transparent 100%),linear-gradient(#EAF8DC,#8CCB5E)"></span>🐒 Jungle</button>
+        <button class="skin" type="button" data-skin="rainbow" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,#FF8787,#FFA94D,#FFE066,#8CE99A,#74C0FC,#B197FC)"></span>🌈 Rainbow</button>
+        <button class="skin" type="button" data-skin="meadow" aria-pressed="false"><span class="sw" style="background:radial-gradient(circle at 80% 30%,#FFE066 0 7px,transparent 8px),linear-gradient(#BDE6FF 55%,#A6DD7C 55%)"></span>🌼 Meadow</button>
+        <button class="skin" type="button" data-skin="starry" aria-pressed="false"><span class="sw" style="background:radial-gradient(circle at 75% 35%,#FFE38A 0 6px,transparent 7px),radial-gradient(circle at 25% 60%,#fff 0 1.5px,transparent 2px),#1B1F4B"></span>🌙 Starry night</button>
+      </div>
+    </div>
   </header>
 
   <details class="setup" id="setup" open>
     <summary><b>Game setup</b><span id="setupSum"></span></summary>
     <div class="setup-body">
-      <div class="group" id="rangeGroup" role="group" aria-label="Range">
-        <button class="pill" type="button" data-max="50" aria-pressed="false">1 to 50</button>
-        <button class="pill" type="button" data-max="100" aria-pressed="true">1 to 100</button>
-        <button class="pill" type="button" data-max="500" aria-pressed="false">1 to 500</button>
-        <button class="pill" type="button" data-max="1000" aria-pressed="false">1 to 1,000</button>
+      <div>
+        <p class="cap">Game</p>
+        <div class="group" id="typeGroup" role="group" aria-label="Game type">
+          <button class="pill" type="button" data-type="practice" aria-pressed="true">Practice</button>
+          <button class="pill" type="button" data-type="daily" aria-pressed="false">Daily challenge</button>
+        </div>
+        <p class="cap dn" id="dailyNote" hidden>The same puzzle for everyone, once a day. It resets at midnight UTC. You get par plus 3 tries and one attempt.</p>
       </div>
-      <div class="group" id="ruleGroup" role="group" aria-label="Rule">
-        <button class="pill" type="button" data-rule="any" aria-pressed="true">Any number</button>
-        <button class="pill" type="button" data-rule="even" aria-pressed="false">Even</button>
-        <button class="pill" type="button" data-rule="odd" aria-pressed="false">Odd</button>
-        <button class="pill" type="button" data-rule="prime" aria-pressed="false">Prime</button>
-        <button class="pill" type="button" data-rule="square" aria-pressed="false">Perfect square</button>
-        <button class="pill" type="button" data-rule="div" aria-pressed="false">Divisible by a random number</button>
-        <button class="pill" type="button" data-rule="surprise" aria-pressed="false">Surprise me</button>
+      <div class="opts" id="practiceOpts">
+        <div>
+          <p class="cap">Range</p>
+          <div class="group" id="rangeGroup" role="group" aria-label="Range">
+            <button class="pill" type="button" data-max="50" aria-pressed="false">1 to 50</button>
+            <button class="pill" type="button" data-max="100" aria-pressed="true">1 to 100</button>
+            <button class="pill" type="button" data-max="500" aria-pressed="false">1 to 500</button>
+            <button class="pill" type="button" data-max="1000" aria-pressed="false">1 to 1,000</button>
+            <button class="pill" type="button" data-max="10000" aria-pressed="false">1 to 10,000</button>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Rule</p>
+          <div class="group" id="ruleGroup" role="group" aria-label="Rule">
+            <button class="pill" type="button" data-rule="any" aria-pressed="true">Any number</button>
+            <button class="pill" type="button" data-rule="even" aria-pressed="false">Even</button>
+            <button class="pill" type="button" data-rule="odd" aria-pressed="false">Odd</button>
+            <button class="pill" type="button" data-rule="prime" aria-pressed="false">Prime</button>
+            <button class="pill" type="button" data-rule="square" aria-pressed="false">Perfect square</button>
+            <button class="pill" type="button" data-rule="cube" aria-pressed="false">Perfect cube</button>
+            <button class="pill" type="button" data-rule="pow2" aria-pressed="false">Power of 2</button>
+            <button class="pill" type="button" data-rule="pow10" aria-pressed="false">Power of 10</button>
+            <button class="pill" type="button" data-rule="fib" aria-pressed="false">Fibonacci</button>
+            <button class="pill" type="button" data-rule="pal" aria-pressed="false">Palindrome</button>
+            <button class="pill" type="button" data-rule="div" aria-pressed="false">Divisible by a random number</button>
+            <button class="pill" type="button" data-rule="surprise" aria-pressed="false">Surprise me</button>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Tries</p>
+          <div class="group" id="modeGroup" role="group" aria-label="Tries">
+            <button class="pill" type="button" data-mode="relaxed" aria-pressed="true">Relaxed</button>
+            <button class="pill" type="button" data-mode="challenge" aria-pressed="false">Challenge: par + 3 tries</button>
+            <button class="pill" type="button" data-mode="timer" aria-pressed="false">Timer: beat the clock</button>
+          </div>
+          <div class="group" id="speedGroup" role="group" aria-label="Timer speed" hidden style="margin-top:8px">
+            <button class="pill" type="button" data-speed="low" aria-pressed="false">Low: 30 s per guess</button>
+            <button class="pill" type="button" data-speed="medium" aria-pressed="true">Medium: 15 s per guess</button>
+            <button class="pill" type="button" data-speed="high" aria-pressed="false">High: 5 s per guess</button>
+          </div>
+          <p class="cap dn" id="modeNote"></p>
+        </div>
+      </div>
+    </div>
+  </details>
+
+    <details class="setup kids-only" id="ksetup" open>
+    <summary><b>Game setup</b><span id="kSum"></span></summary>
+    <div class="setup-body">
+      <div>
+        <p class="cap">Level</p>
+        <div class="group" id="kLevel" role="group" aria-label="Level">
+          <button class="pill" type="button" data-klevel="little" aria-pressed="true">🐣 Little</button>
+          <button class="pill" type="button" data-klevel="big" aria-pressed="false">🚀 Big kid</button>
+        </div>
+      </div>
+      <div>
+        <p class="cap">How big is my number?</p>
+        <div class="group" id="kRange" role="group" aria-label="How big is my number">
+          <button class="pill" type="button" data-kmax="10" aria-pressed="false">1 to 10</button>
+          <button class="pill" type="button" data-kmax="20" aria-pressed="true">1 to 20</button>
+          <button class="pill" type="button" data-kmax="50" aria-pressed="false">1 to 50</button>
+          <button class="pill" type="button" data-kmax="100" aria-pressed="false">1 to 100</button>
+          <button class="pill" type="button" data-kmax="500" aria-pressed="false" hidden>1 to 500</button>
+          <button class="pill" type="button" data-kmax="1000" aria-pressed="false" hidden>1 to 1,000</button>
+          <button class="pill" type="button" data-kmax="10000" aria-pressed="false" hidden>1 to 10,000</button>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Clue</p>
+        <div class="group" id="kRule" role="group" aria-label="Clue">
+          <button class="pill" type="button" data-krule="any" aria-pressed="true">Any number</button>
+          <button class="pill" type="button" data-krule="even" aria-pressed="false">🧦 Even (count by 2s)</button>
+          <button class="pill" type="button" data-krule="odd" aria-pressed="false">🎲 Odd</button>
+          <button class="pill" type="button" data-krule="by5" aria-pressed="false">🖐️ Count by 5s</button>
+          <button class="pill" type="button" data-krule="by10" aria-pressed="false">🔟 Count by 10s</button>
+          <button class="pill" type="button" data-krule="square" aria-pressed="false">🟪 Square numbers</button>
+          <button class="pill" type="button" data-krule="pal" aria-pressed="false">🪞 Mirror numbers</button>
+          <button class="pill" type="button" data-krule="fib" aria-pressed="false">🐇 Bunny numbers</button>
+          <button class="pill" type="button" data-krule="prime" aria-pressed="false" hidden>🌟 Lonely numbers</button>
+          <button class="pill" type="button" data-krule="surprise" aria-pressed="false">🎁 Surprise me</button>
+        </div>
+      </div>
+      <div>
+        <p class="cap">Race the clock?</p>
+        <div class="group" id="kClock" role="group" aria-label="Race the clock">
+          <button class="pill" type="button" data-kclock="off" aria-pressed="true">No clock</button>
+          <button class="pill" type="button" data-kclock="slow" aria-pressed="false">Slow clock (30 s)</button>
+          <button class="pill" type="button" data-kclock="quick" aria-pressed="false">Quick clock (15 s)</button>
+        </div>
+      </div>
+      <div id="kVoiceWrap">
+        <p class="cap">Talking bear</p>
+        <div class="group" id="kVoice" role="group" aria-label="Talking bear">
+          <button class="pill" type="button" data-kvoice="on" aria-pressed="true">🗣️ Talk to me</button>
+          <button class="pill" type="button" data-kvoice="off" aria-pressed="false">🤫 Quiet</button>
+        </div>
       </div>
     </div>
   </details>
 
   <section class="board" id="board">
+    <div class="mascot-row kids-only"><div class="mascot think" id="mascot" aria-hidden="true"></div><p class="bubble" id="bubble" aria-live="polite"></p></div>
+    <p class="badge" id="badge" hidden></p>
+    <div class="clock" id="clock" hidden><span class="clockchar" id="clockChar" data-s="sleep"><svg class="cc-svg" viewBox="0 0 100 112" aria-hidden="true"><g class="bells"><circle cx="28" cy="16" r="9" fill="#FF6B6B"/><circle cx="72" cy="16" r="9" fill="#FF6B6B"/></g><g class="legL" style="transform-origin:42px 86px"><line x1="42" y1="86" x2="36" y2="103" stroke="#E8A200" stroke-width="5" stroke-linecap="round"/><ellipse cx="33" cy="107" rx="8" ry="4" fill="#5B4B9A"/></g><g class="legR" style="transform-origin:58px 86px"><line x1="58" y1="86" x2="64" y2="103" stroke="#E8A200" stroke-width="5" stroke-linecap="round"/><ellipse cx="67" cy="107" rx="8" ry="4" fill="#5B4B9A"/></g><g class="armL" style="transform-origin:22px 60px"><line x1="22" y1="60" x2="8" y2="72" stroke="#E8A200" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="73" r="4.5" fill="#FFD166" stroke="#E8A200" stroke-width="2"/></g><g class="armR" style="transform-origin:78px 60px"><line x1="78" y1="60" x2="92" y2="72" stroke="#E8A200" stroke-width="5" stroke-linecap="round"/><circle cx="93" cy="73" r="4.5" fill="#FFD166" stroke="#E8A200" stroke-width="2"/></g><circle cx="50" cy="58" r="30" fill="#FFD166" stroke="#E8A200" stroke-width="3"/><circle cx="50" cy="58" r="24" fill="#fff"/><path d="M50 58 L50 41 M50 58 L61 64" stroke="#C9C3E6" stroke-width="2.5" stroke-linecap="round" fill="none"/><g class="eo"><circle cx="42" cy="52" r="3.6" fill="#2B2350"/><circle cx="58" cy="52" r="3.6" fill="#2B2350"/></g><g class="ec"><path d="M38 52 Q42 56 46 52 M54 52 Q58 56 62 52" fill="none" stroke="#2B2350" stroke-width="2.5" stroke-linecap="round"/></g><path class="ms" d="M43 68 Q50 75 57 68" fill="none" stroke="#2B2350" stroke-width="2.5" stroke-linecap="round"/><ellipse class="mo" cx="50" cy="70" rx="4" ry="5" fill="#2B2350"/><path class="sw" d="M78 34 q5 8 0 12 q-5 -4 0 -12z" fill="#5CC8FF"/><text class="zz" x="74" y="30" font-size="15" font-weight="700" fill="#7A5CFF">z</text></svg></span><span class="ctwrap"><span class="ctime" id="cTime">1:30</span><span class="chint" id="chint"></span></span><span class="cbar"><i id="cFill"></i></span></div>
     <p class="range" id="range"></p>
     <p class="rule" id="ruleText" hidden></p>
     <div class="trackwrap" id="trackwrap">
@@ -262,6 +802,10 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
   </section>
 
   <section class="play">
+    <div class="startbox" id="startBox" hidden>
+      <p id="startText"></p>
+      <button class="primary" id="startBtn" type="button">Start the clock</button>
+    </div>
     <div class="controls" id="controls">
       <form id="form" autocomplete="off">
         <label class="sr" for="guess">Your guess</label>
@@ -274,41 +818,112 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
           <button class="primary" type="submit">Guess</button>
         </div>
       </form>
+      <div class="numpad" id="numpad" aria-label="Number pad" hidden>
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" data-k="back" aria-label="Delete">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="go" class="gobtn">Go!</button>
+      </div>
       <div class="aux">
+        <button class="linkbtn" id="padToggle" type="button" aria-controls="numpad" aria-pressed="false">⌨️ Show keypad</button>
         <button class="linkbtn" id="suggest" type="button">Suggest a guess</button>
-        <button class="linkbtn" id="reveal" type="button">Reveal the answer</button>
+        <button class="linkbtn" id="reveal" type="button" title="Counts as a loss">Give up and reveal</button>
       </div>
     </div>
 
     <div class="result" id="result" hidden>
       <h2 id="resultTitle"></h2>
       <p id="resultText"></p>
-      <button class="primary" id="again" type="button" style="padding:12px 24px;flex:none">Play again</button>
+      <textarea class="sharebox" id="shareBox" rows="5" readonly hidden aria-label="Result text to copy"></textarea>
+      <div class="kids-only" id="kreward"><div class="stars" id="stars" aria-hidden="true"></div><div class="sticker" id="sticker"></div></div>
+      <div class="btns">
+        <button class="primary" id="again" type="button">Play again</button>
+        <button class="primary" id="toPractice" type="button" hidden>Practice round</button>
+        <button class="ghostbtn" id="copy" type="button">Copy result</button>
+      </div>
+      <p class="next" id="resultNext"></p>
+      <p class="next" id="copyMsg" aria-live="polite"></p>
     </div>
 
     <div class="feedback" id="feedback" aria-live="polite"></div>
     <p class="tip" id="tip"></p>
     <ul class="history" id="history" aria-label="Your guesses"></ul>
 
+    <details class="stickers kids-only" id="sbook">
+      <summary id="sbookSum">My stickers</summary>
+      <div class="sgrid" id="sgrid"></div>
+      <p class="cap" style="margin-top:14px">Series badges</p>
+      <div class="sgrid" id="sgrid2"></div>
+      <button class="linkbtn" id="resetStickers" type="button">Clear my stickers</button>
+    </details>
+
     <div class="meter" id="meter" aria-hidden="true"></div>
     <dl class="stats">
       <div class="stat"><dt>Tries</dt><dd><b id="sTries">0</b></dd></div>
       <div class="stat"><dt>Numbers left</dt><dd><b id="sLeft">0</b></dd></div>
-      <div class="stat"><dt>Par</dt><dd><b id="sPar">7</b></dd></div>
+      <div class="stat"><dt>Par<button class="info" id="parInfo" type="button" aria-label="What is par?" aria-expanded="false" aria-controls="parNote">i</button></dt><dd><b id="sPar">7</b></dd></div>
       <div class="stat"><dt>Best</dt><dd><b id="sBest">–</b></dd></div>
+      <div class="stat"><dt>Streak</dt><dd><b id="sStreak">0</b></dd></div>
     </dl>
+    <p class="note" id="parNote" hidden></p>
+
+    <details class="record">
+      <summary>Your record</summary>
+      <div class="rec-grid">
+        <div><b id="rPlayed">0</b><small>Games played</small></div>
+        <div><b id="rWin">–</b><small>Win rate</small></div>
+        <div><b id="rStreak">0</b><small>Current streak</small></div>
+        <div><b id="rBest">0</b><small>Best streak</small></div>
+        <div><b id="rAvg">–</b><small>Average tries per win</small></div>
+        <div><b id="rDaily">0</b><small>Daily streak</small></div>
+      </div>
+      <button class="linkbtn" id="resetStats" type="button">Reset my stats</button>
+    </details>
 
     <details class="how">
       <summary>How to play</summary>
-      <p>Guess the secret number. After each guess you learn whether to go higher or lower, and how close you are. The blue part of the line shows the numbers still possible. Par is the most tries that perfect play ever needs: always guess the middle of what’s left.</p>
+      <p>Guess the secret number. After each guess you learn whether to go higher or lower, and how close you are. The bright part of the line shows the numbers still possible. For rules like powers of 2, the line is stretched so that each power sits an equal distance apart.</p>
+      <p>Par is the most tries that perfect play ever needs: always guess the middle of what’s left. Challenge mode gives you par plus 3 tries, and running out counts as a loss. Timer mode has no try limit, but every guess has a countdown (30, 15 or 5 seconds), and a tick beat speeds up in the last seconds. Wins in a row build your streak. The daily challenge is one puzzle a day, the same for everyone, and you can copy your result to share it. Tap the speaker icon at the top to mute the sound effects.</p>
     </details>
   </section>
 </main>
 
+<div class="cele" id="cele" role="dialog" aria-label="Hooray!">
+  <div class="cele-card">
+    <svg class="baby-svg" viewBox="0 0 200 240" aria-hidden="true">
+      <g class="babybob">
+        <ellipse cx="72" cy="230" rx="22" ry="9" fill="#FFD9B8"/><ellipse cx="128" cy="230" rx="22" ry="9" fill="#FFD9B8"/>
+        <ellipse cx="100" cy="184" rx="54" ry="46" fill="#7FC4FF"/>
+        <circle cx="100" cy="190" r="6" fill="#fff" opacity=".75"/>
+        <circle cx="55" cy="82" r="11" fill="#FFD9B8"/><circle cx="145" cy="82" r="11" fill="#FFD9B8"/>
+        <circle cx="100" cy="78" r="46" fill="#FFD9B8"/>
+        <path d="M92 34 Q99 16 112 30 Q104 32 108 40" fill="none" stroke="#7A4A2A" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="82" cy="76" r="7.5" fill="#2B2350"/><circle cx="118" cy="76" r="7.5" fill="#2B2350"/>
+        <circle cx="84.5" cy="73" r="2.6" fill="#fff"/><circle cx="120.5" cy="73" r="2.6" fill="#fff"/>
+        <circle cx="68" cy="94" r="8.5" fill="#FF9BB0" opacity=".65"/><circle cx="132" cy="94" r="8.5" fill="#FF9BB0" opacity=".65"/>
+        <circle cx="100" cy="88" r="2.6" fill="#F2B28A"/>
+        <path d="M85 96 Q100 120 115 96 Z" fill="#7A2E2E"/><path d="M92 108 Q100 115 108 108 Q100 103 92 108Z" fill="#FF8FA3"/>
+        <g class="babyArmL" style="transform-origin:66px 172px"><rect x="58" y="126" width="16" height="50" rx="8" fill="#7FC4FF"/><circle cx="66" cy="126" r="12" fill="#FFD9B8"/></g>
+        <g class="babyArmR" style="transform-origin:134px 172px"><rect x="126" y="126" width="16" height="50" rx="8" fill="#7FC4FF"/><circle cx="134" cy="126" r="12" fill="#FFD9B8"/></g>
+        <g class="spark" style="transform-origin:100px 134px"><path d="M100 118 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5z" fill="#FFD84D" stroke="#F5A800" stroke-width="1.5" stroke-linejoin="round"/></g>
+      </g>
+    </svg>
+    <p class="cele-text">Hooray!</p>
+    <p class="cele-sub" id="celeSub"></p>
+  </div>
+</div>
+
 <script>
 (function () {
-  var TICK_STEP = { 50: 10, 100: 10, 500: 100, 1000: 100 };
-  var RULE_NAMES = { any: 'any number', even: 'even numbers', odd: 'odd numbers', prime: 'prime numbers', square: 'perfect squares', div: 'divisible by a random number', surprise: 'a surprise rule' };
+  var RANGES = [50, 100, 500, 1000, 10000];
+  var LIN_STEP = { 10: 5, 20: 5, 50: 10, 100: 10, 500: 100, 1000: 100, 10000: 2000 };
+  var EXTRA_TRIES = 3;
+  var SPEEDS = { low: 30, medium: 15, high: 5 };
+  var RULE_NAMES = {
+    any: 'any number', even: 'even numbers', odd: 'odd numbers', prime: 'prime numbers',
+    square: 'perfect squares', cube: 'perfect cubes', pow2: 'powers of 2', pow10: 'powers of 10',
+    fib: 'Fibonacci numbers', pal: 'palindromes', div: 'divisible by a random number', surprise: 'a surprise rule'
+  };
   var UP = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var DOWN = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var TEMP_WORDS = {
@@ -316,43 +931,101 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
     warm: ['Getting warmer. You’re circling it.', 'You’re in the neighborhood.', 'Right street, wrong house.'],
     cold: ['Freezing. You’re way off.', 'Ice cold. Try a bolder move.', 'Frosty. Nowhere near it.']
   };
+  var SQUARES = { hot: '🟥', warm: '🟧', cold: '🟦', win: '🟩' };
 
-  var max = 100, ruleId = 'any', rule = null, pool = [], secret = 0, lo = 1, hi = 100;
-  var guesses = [], over = false, revealed = false, justAdded = false;
+  /* settings (what the player chose) and the game that is running now */
+  var cfgMax = 100, ruleId = 'any', tryMode = 'relaxed', gameType = 'practice', speed = 'medium';
+  var kids = false, kidsMax = 20, kidsClock = 'off', kidsLevel = 'little', kidsRule = 'any', classicCfg = null, missedTurns = 0, clockMood = '', ringUntil = 0;
+  var max = 100, rule = null, pool = [], secret = 0, lo = 1, hi = 100, limit = 0, dailyDate = '';
+  var timeLimit = 0, timerState = 'none', timerStart = 0, timerEnd = 0, timerId = null, elapsedSec = 0, lastBeatKey = '';
+  var guesses = [], over = false, revealed = false, outcome = '', justAdded = false;
 
   var $ = function (id) { return document.getElementById(id); };
   var elRange = $('range'), elRuleText = $('ruleText'), elLive = $('live'), elTicks = $('ticks'), elPins = $('pins'), elMarks = $('marks'), elGhost = $('ghost');
   var elInput = $('guess'), elFeedback = $('feedback'), elTip = $('tip'), elHistory = $('history'), elMeter = $('meter');
   var elBoard = $('board'), elControls = $('controls'), elResult = $('result'), elTrackWrap = $('trackwrap'), elTrack = $('track');
+  var elBadge = $('badge'), elReveal = $('reveal'), elShareBox = $('shareBox');
+  var elClock = $('clock'), elClockTime = $('cTime'), elClockFill = $('cFill'), elStartBox = $('startBox');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function pct(n) { return (n - 1) / (max - 1) * 100; }
+  /* ---------- helpers ---------- */
+  function pct(n) {
+    if (rule && rule.log) return Math.log(n) / Math.log(max) * 100;
+    return (n - 1) / (max - 1) * 100;
+  }
   function par() { return Math.max(1, Math.ceil(Math.log2(pool.length))); }
   function plural(n) { return n === 1 ? 'try' : 'tries'; }
   function fmt(n) { return n.toLocaleString('en-US'); }
   function pickWord(t) { var a = TEMP_WORDS[t]; return a[Math.floor(Math.random() * a.length)]; }
+  function todayUTC() { return new Date().toISOString().slice(0, 10); }
+  function yesterdayUTC() { return new Date(Date.now() - 864e5).toISOString().slice(0, 10); }
+  function untilNext() {
+    var now = new Date();
+    var next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+    var ms = Math.max(0, next - now.getTime());
+    return Math.floor(ms / 36e5) + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm';
+  }
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
 
+  /* ---------- rules ---------- */
   function isPrime(n) {
     if (n < 2) return false;
     for (var i = 2; i * i <= n; i++) if (n % i === 0) return false;
     return true;
   }
+  var FIB = {};
+  (function () { var a = 1, b = 2; while (a <= 10000) { FIB[a] = true; var t = a + b; a = b; b = t; } })();
 
-  function makeRule(id) {
+  function makeRule(id, rnd) {
+    var r = rnd || Math.random;
     if (id === 'surprise') {
-      var ids = ['even', 'odd', 'prime', 'square', 'div'];
-      id = ids[Math.floor(Math.random() * ids.length)];
+      var ids = ['even', 'odd', 'prime', 'square', 'cube', 'pow2', 'pow10', 'fib', 'pal', 'div'];
+      id = ids[Math.floor(r() * ids.length)];
     }
     switch (id) {
-      case 'even':   return { key: 'even',  test: function (n) { return n % 2 === 0; }, text: 'It’s an even number.', short: 'even' };
-      case 'odd':    return { key: 'odd',   test: function (n) { return n % 2 === 1; }, text: 'It’s an odd number.', short: 'odd' };
-      case 'prime':  return { key: 'prime', test: isPrime, text: 'It’s a prime number.', short: 'prime' };
-      case 'square': return { key: 'square', test: function (n) { var r = Math.round(Math.sqrt(n)); return r * r === n; }, text: 'It’s a perfect square.', short: 'a perfect square' };
+      case 'even':   return { key: 'even', name: 'even numbers', test: function (n) { return n % 2 === 0; }, text: 'It’s an even number.', short: 'even' };
+      case 'odd':    return { key: 'odd', name: 'odd numbers', test: function (n) { return n % 2 === 1; }, text: 'It’s an odd number.', short: 'odd' };
+      case 'prime':  return { key: 'prime', name: 'prime numbers', test: isPrime, text: 'It’s a prime number.', short: 'prime' };
+      case 'square': return { key: 'square', name: 'perfect squares', test: function (n) { var q = Math.round(Math.sqrt(n)); return q * q === n; }, text: 'It’s a perfect square.', short: 'a perfect square' };
+      case 'cube':   return { key: 'cube', name: 'perfect cubes', log: true, test: function (n) { var c = Math.round(Math.cbrt(n)); return c * c * c === n; }, text: 'It’s a perfect cube.', short: 'a perfect cube' };
+      case 'pow2':   return { key: 'pow2', name: 'powers of 2', log: true, test: function (n) { return n > 0 && (n & (n - 1)) === 0; }, text: 'It’s a power of 2.', short: 'a power of 2' };
+      case 'pow10':  return { key: 'pow10', name: 'powers of 10', log: true, test: function (n) { while (n >= 10 && n % 10 === 0) n = n / 10; return n === 1; }, text: 'It’s a power of 10.', short: 'a power of 10' };
+      case 'fib':    return { key: 'fib', name: 'Fibonacci numbers', log: true, test: function (n) { return FIB[n] === true; }, text: 'It’s a Fibonacci number.', short: 'a Fibonacci number' };
+      case 'pal':    return { key: 'pal', name: 'palindromes', test: function (n) { var s = String(n); return s === s.split('').reverse().join(''); }, text: 'It’s a palindrome: it reads the same backward.', short: 'a palindrome' };
+      case 'by5':    return { key: 'by5', name: 'the 5 times table', test: function (n) { return n % 5 === 0; }, text: 'It’s in the 5 times table.', short: 'in the 5 times table' };
+      case 'by10':   return { key: 'by10', name: 'the 10 times table', test: function (n) { return n % 10 === 0; }, text: 'It’s in the 10 times table.', short: 'in the 10 times table' };
       case 'div':
-        var x = 3 + Math.floor(Math.random() * 7);
-        return { key: 'div' + x, test: function (n) { return n % x === 0; }, text: 'It’s divisible by ' + x + '.', short: 'divisible by ' + x };
-      default:       return { key: 'any', test: function () { return true; }, text: '', short: '' };
+        var x = 3 + Math.floor(r() * 7);
+        return { key: 'div' + x, name: 'divisible by ' + x, test: function (n) { return n % x === 0; }, text: 'It’s divisible by ' + x + '.', short: 'divisible by ' + x };
+      default:       return { key: 'any', name: 'any number', test: function () { return true; }, text: '', short: '' };
     }
+  }
+  function buildPool(rl, mx) { var p = []; for (var n = 1; n <= mx; n++) if (rl.test(n)) p.push(n); return p; }
+
+  function dailyConfig(date) {
+    var rnd = mulberry32(hashStr('numguess-daily-' + date));
+    var maxs = [100, 100, 500, 1000];
+    var ids = ['any', 'even', 'odd', 'prime', 'square', 'cube', 'pow2', 'pow10', 'fib', 'pal', 'div'];
+    var mx, rl, p;
+    for (var i = 0; i < 30; i++) {
+      mx = maxs[Math.floor(rnd() * maxs.length)];
+      rl = makeRule(ids[Math.floor(rnd() * ids.length)], rnd);
+      p = buildPool(rl, mx);
+      if (p.length >= 8) break;
+    }
+    return { max: mx, rule: rl, pool: p, secret: p[Math.floor(rnd() * p.length)] };
   }
 
   function cands() { return pool.filter(function (n) { return n >= lo && n <= hi; }); }
@@ -363,64 +1036,650 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
     return diff <= hot ? 'hot' : diff <= warm ? 'warm' : 'cold';
   }
 
-  /* storage helpers */
+  /* ---------- storage ---------- */
   function bestKey() { return 'numguess-best-' + max + '-' + rule.key; }
   function getBest() { try { var v = localStorage.getItem(bestKey()); return v ? parseInt(v, 10) : null; } catch (e) { return null; } }
   function setBest(n) { try { localStorage.setItem(bestKey(), String(n)); } catch (e) {} }
-  function saveSettings() { try { localStorage.setItem('numguess-settings', JSON.stringify({ max: max, rule: ruleId })); } catch (e) {} }
+  function timeKey() { return 'numguess-btime-' + max + '-' + rule.key; }
+  function getBestTime() { try { var v = localStorage.getItem(timeKey()); return v ? parseInt(v, 10) : null; } catch (e) { return null; } }
+  function setBestTime(n) { try { localStorage.setItem(timeKey(), String(n)); } catch (e) {} }
+  function saveSettings() {
+    var c = (kids && classicCfg) ? classicCfg : { cfgMax: cfgMax, ruleId: ruleId, tryMode: tryMode, gameType: gameType, speed: speed };
+    try { localStorage.setItem('numguess-settings', JSON.stringify({ max: c.cfgMax, rule: c.ruleId, mode: c.tryMode, type: c.gameType, speed: c.speed })); } catch (e) {}
+  }
   function loadSettings() {
     try {
       var s = JSON.parse(localStorage.getItem('numguess-settings') || 'null');
-      if (s && TICK_STEP[s.max] && RULE_NAMES[s.rule]) { max = s.max; ruleId = s.rule; }
+      if (!s) return;
+      if (RANGES.indexOf(s.max) >= 0) cfgMax = s.max;
+      if (s.rule && RULE_NAMES[s.rule]) ruleId = s.rule;
+      if (s.mode === 'challenge' || s.mode === 'relaxed' || s.mode === 'timer') tryMode = s.mode;
+      if (s.speed && SPEEDS[s.speed]) speed = s.speed;
+      if (s.type === 'daily' || s.type === 'practice') gameType = s.type;
     } catch (e) {}
   }
-  function syncSetupButtons() {
-    Array.prototype.forEach.call(document.querySelectorAll('#rangeGroup button'), function (b) {
-      b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-max'), 10) === max ? 'true' : 'false');
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('#ruleGroup button'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-rule') === ruleId ? 'true' : 'false');
-    });
-    $('setupSum').textContent = '1 to ' + fmt(max) + ', ' + RULE_NAMES[ruleId];
+  function freshStats() { return { played: 0, won: 0, streak: 0, bestStreak: 0, totalTries: 0 }; }
+  function loadStats() {
+    try { var s = JSON.parse(localStorage.getItem('numguess-stats') || 'null'); if (s && typeof s.played === 'number') return s; } catch (e) {}
+    return freshStats();
+  }
+  var stats = loadStats();
+  function saveStats() { try { localStorage.setItem('numguess-stats', JSON.stringify(stats)); } catch (e) {} }
+  function recordResult(won, tries) {
+    stats.played++;
+    if (won) { stats.won++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); stats.totalTries += tries; }
+    else stats.streak = 0;
+    saveStats();
+  }
+  function loadD() {
+    try { var d = JSON.parse(localStorage.getItem('numguess-dstats') || 'null'); if (d && typeof d.streak === 'number') return d; } catch (e) {}
+    return { streak: 0, best: 0, last: '' };
+  }
+  function dailyStreakNow() {
+    var d = loadD();
+    return (d.last === todayUTC() || d.last === yesterdayUTC()) ? d.streak : 0;
+  }
+  function recordDaily(won) {
+    var d = loadD();
+    if (won) {
+      if (d.last !== todayUTC()) d.streak = (d.last === yesterdayUTC()) ? d.streak + 1 : 1;
+      d.best = Math.max(d.best, d.streak);
+      d.last = todayUTC();
+    } else { d.streak = 0; d.last = ''; }
+    try { localStorage.setItem('numguess-dstats', JSON.stringify(d)); } catch (e) {}
+  }
+  function saveDaily() {
+    try { localStorage.setItem('numguess-daily', JSON.stringify({ date: dailyDate, g: guesses.map(function (x) { return x.n; }) })); } catch (e) {}
   }
 
-  /* theme */
-  function effectiveDark() {
-    var t = document.documentElement.getAttribute('data-theme');
-    if (t) return t === 'dark';
-    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  /* ---------- kids mode ---------- */
+  var STICKERS = ['🐶', '🐱', '🐼', '🦊', '🐰', '🐸', '🦁', '🐯', '🐵', '🐨', '🦄', '🐙', '🐢', '🦉', '🐧', '🐘'];
+  var KID_TEMP = { hot: '🔥 Super hot!', warm: '☀️ Getting warm!', cold: '⛄ Brrr, so cold!' };
+  var KID_BUBBLE = { hot: 'You’re SO close!', warm: 'You’re getting warm!', cold: 'Brrr! It’s far away!' };
+  var CH_TEXT = { sleep: 'Zzz…', run: 'Go go go!', hurry: 'Hurry!', ring: 'Ring ring!' };
+  var KIDS_MAX = [10, 20, 50, 100, 500, 1000, 10000];
+  var elMascot = $('mascot'), elBubble = $('bubble'), elClockChar = $('clockChar'), elChint = $('chint'), elCele = $('cele');
+  var celeTimer = null, clapDelay = null, clapTimer = null;
+
+  function saveKids() { try { localStorage.setItem('numguess-kids', JSON.stringify({ on: kids, max: kidsMax, clock: kidsClock, level: kidsLevel, rule: kidsRule, voice: voiceOn ? 'on' : 'off' })); } catch (e) {} }
+  function applyKidsClock() { tryMode = kidsClock === 'off' ? 'relaxed' : 'timer'; speed = kidsClock === 'quick' ? 'medium' : 'low'; }
+  function enterKids() {
+    classicCfg = { cfgMax: cfgMax, ruleId: ruleId, tryMode: tryMode, gameType: gameType, speed: speed };
+    kids = true;
+    cfgMax = kidsMax; ruleId = 'any'; gameType = 'practice';
+    applyKidsClock();
   }
-  function syncThemeLabel() {
-    $('theme').setAttribute('aria-label', effectiveDark() ? 'Switch to light mode' : 'Switch to dark mode');
+  function leaveKids() {
+    if (classicCfg) { cfgMax = classicCfg.cfgMax; ruleId = classicCfg.ruleId; tryMode = classicCfg.tryMode; gameType = classicCfg.gameType; speed = classicCfg.speed; }
+    classicCfg = null; kids = false;
   }
-  try { var savedTheme = localStorage.getItem('numguess-theme'); if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme); } catch (e) {}
-  $('theme').addEventListener('click', function () {
-    var next = effectiveDark() ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('numguess-theme', next); } catch (e) {}
-    syncThemeLabel();
+  function loadKids() {
+    try {
+      var s = JSON.parse(localStorage.getItem('numguess-kids') || 'null');
+      if (!s) return;
+      if (KIDS_MAX.indexOf(s.max) >= 0) kidsMax = s.max;
+      if (s.clock === 'off' || s.clock === 'slow' || s.clock === 'quick') kidsClock = s.clock;
+      if (s.level === 'big' || s.level === 'little') kidsLevel = s.level;
+      if (s.voice === 'off') voiceOn = false;
+      if (s.rule === 'any' || s.rule === 'surprise' || SERIES[s.rule]) kidsRule = s.rule;
+      if (kidsLevel === 'little' && kidsMax > 100) kidsMax = 100;
+      if (!kidsRuleOK(kidsRule)) kidsRule = 'any';
+      if (s.on) enterKids();
+    } catch (e) {}
+  }
+  function applyKidsUI() {
+    var root = document.documentElement;
+    if (kids) root.setAttribute('data-mode', 'kids'); else root.removeAttribute('data-mode');
+    $('modeClassic').setAttribute('aria-pressed', kids ? 'false' : 'true');
+    $('modeKids').setAttribute('aria-pressed', kids ? 'true' : 'false');
+    $('kVoiceWrap').hidden = !window.speechSynthesis;
+    $('title').textContent = kids ? 'Guess my number!' : 'Guess the number';
+    $('subtitle').textContent = kids ? 'I’m hiding a secret number. Can you find it?' : 'I’ve picked a secret number. Every guess narrows the range.';
+    syncPad();
+    $('suggest').textContent = kids ? 'Help me pick!' : 'Suggest a guess';
+    $('startBtn').textContent = kids ? 'Start!' : 'Start the clock';
+    applySkin(currentSkin);
+  }
+  function toggleKids() {
+    hush();
+    if (kids) leaveKids(); else enterKids();
+    applyKidsUI();
+    saveKids();
+    reset(kids ? 'Kids mode is on! 🎈' : 'Back to classic mode.');
+  }
+  function syncKidsSetup() {
+    function press(sel, attr, val) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute(attr)) === String(val) ? 'true' : 'false');
+      });
+    }
+    press('#kLevel button', 'data-klevel', kidsLevel);
+    press('#kRange button', 'data-kmax', kidsMax);
+    press('#kRule button', 'data-krule', kidsRule);
+    press('#kClock button', 'data-kclock', kidsClock);
+    press('#kVoice button', 'data-kvoice', voiceOn ? 'on' : 'off');
+    Array.prototype.forEach.call(document.querySelectorAll('#kRange button'), function (b) {
+      b.hidden = kidsLevel === 'little' && parseInt(b.getAttribute('data-kmax'), 10) > 100;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#kRule button'), function (b) {
+      var id = b.getAttribute('data-krule');
+      b.hidden = id === 'prime' && kidsLevel === 'little';
+      b.disabled = !b.hidden && !kidsRuleOK(id);
+      b.title = b.disabled ? 'Too few numbers in this range' : '';
+    });
+    var big = kidsMax >= 500;
+    Array.prototype.forEach.call(document.querySelectorAll('#kClock button'), function (b) {
+      var c = b.getAttribute('data-kclock');
+      if (c === 'slow') b.textContent = 'Slow clock (' + (big ? 45 : 30) + ' s)';
+      if (c === 'quick') b.textContent = 'Quick clock (' + (big ? 20 : 15) + ' s)';
+    });
+    $('kSum').textContent = (kidsLevel === 'big' ? 'Big kid, ' : '') + '1 to ' + fmt(kidsMax) + ', ' + KID_RULE_NAMES[kidsRule] + (kidsClock === 'off' ? '' : ', ' + kidsClock + ' clock');
+    if (timeLimit) { elBadge.hidden = false; elBadge.textContent = 'Clock: ' + timeLimit + ' seconds for each guess'; }
+    else elBadge.hidden = true;
+  }
+
+  /* mascot: a kind, cute bear drawn in code (its mouth moves while it talks) */
+  function mascotSVG(state) {
+    var ink = '#3B2530', line = ' fill="none" stroke="' + ink + '" stroke-linecap="round" stroke-linejoin="round"';
+    var brow = ' fill="none" stroke="#A8703F" stroke-width="3" stroke-linecap="round"';
+    var cheek = state === 'brr' ? '#9AD8FF' : '#FF9BB0';
+    var eyes = '', brows, mouth, arms = '', up = '', extra = '';
+    var by = state === 'wow' ? 50 : state === 'cheer' ? 52 : 55;
+    if (state === 'brr') brows = '<path d="M39 56 Q47 51 56 54"' + brow + '/><path d="M101 56 Q93 51 84 54"' + brow + '/>';
+    else brows = '<path d="M39 ' + (by + 2) + ' Q48 ' + (by - 4) + ' 57 ' + (by + 2) + '"' + brow + '/><path d="M83 ' + (by + 2) + ' Q92 ' + (by - 4) + ' 101 ' + (by + 2) + '"' + brow + '/>';
+    if (state === 'cheer') {
+      eyes = '<path d="M40 72 Q48 62 56 72"' + line + ' stroke-width="4"/><path d="M84 72 Q92 62 100 72"' + line + ' stroke-width="4"/>';
+    } else if (state === 'brr') {
+      eyes = '<path d="M41 67 Q48 73 55 67"' + line + ' stroke-width="3.6"/><path d="M85 67 Q92 73 99 67"' + line + ' stroke-width="3.6"/>';
+    } else {
+      var rx = state === 'wow' ? 8.5 : 7.5, ry = state === 'wow' ? 10.5 : 8.8;
+      [48, 92].forEach(function (cx) {
+        eyes += '<ellipse cx="' + cx + '" cy="71" rx="' + rx + '" ry="' + ry + '" fill="' + ink + '"/>' +
+                '<circle cx="' + (cx + 3) + '" cy="67" r="3.4" fill="#fff"/>' +
+                '<circle cx="' + (cx - 2.6) + '" cy="75" r="1.6" fill="#fff"/>';
+      });
+    }
+    if (state === 'think') mouth = '<path d="M62 98 Q70 105 78 98"' + line + ' stroke-width="2.8"/>';
+    else if (state === 'smile') mouth = '<path d="M60 96 Q70 109 80 96 Q70 101 60 96Z" fill="' + ink + '"/><path d="M65 101 Q70 105 75 101 Q70 100 65 101Z" fill="#FF8FA3"/>';
+    else if (state === 'wow') mouth = '<ellipse cx="70" cy="101" rx="5" ry="6.5" fill="' + ink + '"/><ellipse cx="70" cy="104" rx="3" ry="2" fill="#FF8FA3"/>';
+    else if (state === 'brr') mouth = '<path d="M62 101 q2 -3 4 0 q2 3 4 0 q2 -3 4 0 q2 3 4 0"' + line + ' stroke-width="2.4"/>';
+    else mouth = '<path d="M59 95 Q70 112 81 95 Z" fill="' + ink + '"/><path d="M64 103 Q70 108 76 103 Q70 99 64 103Z" fill="#FF8FA3"/>';
+    var talk = '<g class="tm"><ellipse cx="70" cy="100" rx="6.5" ry="7" fill="' + ink + '"/><ellipse cx="70" cy="104" rx="3.6" ry="2.3" fill="#FF8FA3"/></g>';
+    if (state === 'cheer') {
+      up = '<ellipse cx="16" cy="84" rx="9" ry="13" transform="rotate(25 16 84)" fill="url(#mfur)"/><ellipse cx="124" cy="84" rx="9" ry="13" transform="rotate(-25 124 84)" fill="url(#mfur)"/>';
+    } else {
+      arms = '<ellipse cx="42" cy="123" rx="9" ry="12" transform="rotate(20 42 123)" fill="url(#mfur)"/><ellipse cx="98" cy="123" rx="9" ry="12" transform="rotate(-20 98 123)" fill="url(#mfur)"/>';
+    }
+    var spark = function (x, y, s) { return '<path d="M' + x + ' ' + (y - s) + ' L' + (x + s * 0.3) + ' ' + (y - s * 0.3) + ' L' + (x + s) + ' ' + y + ' L' + (x + s * 0.3) + ' ' + (y + s * 0.3) + ' L' + x + ' ' + (y + s) + ' L' + (x - s * 0.3) + ' ' + (y + s * 0.3) + ' L' + (x - s) + ' ' + y + ' L' + (x - s * 0.3) + ' ' + (y - s * 0.3) + 'Z" fill="#FFD84D"/>'; };
+    if (state === 'wow' || state === 'cheer') extra = spark(14, 30, 7) + spark(128, 44, 6) + spark(122, 12, 4);
+    if (state === 'brr') extra = '<path d="M8 66 l-5 3 M10 78 l-6 2 M132 66 l5 3 M130 78 l6 2" fill="none" stroke="#7FC8F8" stroke-width="2.5" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 140 152" aria-hidden="true"><defs>' +
+      '<radialGradient id="mfur" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#F7D3A2"/><stop offset="1" stop-color="#D9985A"/></radialGradient>' +
+      '<radialGradient id="mbel" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#FFF7EA"/><stop offset="1" stop-color="#F5D8B0"/></radialGradient></defs>' +
+      '<circle cx="34" cy="34" r="17" fill="url(#mfur)"/><circle cx="34" cy="35" r="9" fill="#FFB8C6"/>' +
+      '<circle cx="106" cy="34" r="17" fill="url(#mfur)"/><circle cx="106" cy="35" r="9" fill="#FFB8C6"/>' +
+      '<ellipse cx="70" cy="124" rx="34" ry="24" fill="url(#mfur)"/><ellipse cx="70" cy="128" rx="20" ry="14" fill="url(#mbel)"/>' +
+      '<ellipse cx="52" cy="145" rx="13" ry="7" fill="url(#mfur)"/><ellipse cx="88" cy="145" rx="13" ry="7" fill="url(#mfur)"/>' +
+      '<circle cx="52" cy="145" r="3.5" fill="#FFB8C6"/><circle cx="88" cy="145" r="3.5" fill="#FFB8C6"/>' + arms +
+      '<ellipse cx="70" cy="74" rx="50" ry="46" fill="url(#mfur)"/>' +
+      '<path d="M64 30 q5 -13 13 -4 q-7 -1 -7 7" fill="none" stroke="#C98448" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M100 17 l9 6 -9 6z M118 17 l-9 6 9 6z" fill="#FF5C8A"/><circle cx="109" cy="23" r="3.6" fill="#FF8FB0"/>' +
+      '<ellipse cx="70" cy="92" rx="21" ry="16" fill="url(#mbel)"/>' +
+      '<path d="M63 84 q7 -5 14 0 q-2 7 -7 8 q-5 -1 -7 -8z" fill="' + ink + '"/><ellipse cx="67.5" cy="85" rx="2.2" ry="1.2" fill="#fff" opacity=".8"/>' +
+      '<ellipse cx="33" cy="89" rx="10" ry="6.5" fill="' + cheek + '" opacity=".8"/><ellipse cx="107" cy="89" rx="10" ry="6.5" fill="' + cheek + '" opacity=".8"/>' +
+      brows + eyes + '<g class="rm">' + mouth + '</g>' + talk + up + extra + '</svg>';
+  }
+  function mascot(state, text) {
+    if (!kids) return;
+    elMascot.className = 'mascot ' + state + (talking ? ' talking' : '');
+    elMascot.innerHTML = mascotSVG(state);
+    if (text != null) elBubble.textContent = text;
+  }
+  function kidsReact(t) {
+    mascot(t === 'hot' ? 'wow' : t === 'warm' ? 'smile' : 'brr', KID_BUBBLE[t]);
+  }
+
+  /* cartoon alarm clock that wakes up and hurries the child */
+  function setClockState(s) {
+    if (clockMood === s) return;
+    clockMood = s;
+    elClockChar.setAttribute('data-s', s);
+    elChint.textContent = kids ? (CH_TEXT[s] || '') : '';
+    if (kids && s === 'hurry') speak([{ t: 'Hurry', rate: 0.7, pitch: 1.45 }, { t: 'hurry, ' + buddy() + '!', rate: 1.2, pitch: 1.3 }]);
+  }
+  function kidsTimeout() {
+    missedTurns++;
+    ringUntil = Date.now() + 1400;
+    restartGuessClock();
+    playSound('ring');
+    setClockState('ring');
+    sayInfo('Ring ring! The clock rang. Try again!');
+    speak([{ t: 'Oh no!', rate: 0.75, pitch: 1.3 }, { t: 'Try again, ' + buddy() + '!' }]);
+    mascot('think', 'Oops! Try again, you can do it!');
+  }
+
+  /* stickers and stars */
+  function loadStickers() {
+    try {
+      var a = JSON.parse(localStorage.getItem('numguess-stickers') || '[]');
+      if (a instanceof Array) return a.filter(function (i) { return i >= 0 && i < STICKERS.length; });
+    } catch (e) {}
+    return [];
+  }
+  function saveStickers(a) { try { localStorage.setItem('numguess-stickers', JSON.stringify(a)); } catch (e) {} }
+  function renderStickers() {
+    var got = loadStickers(), ser = loadSeries(), html = '', h2 = '';
+    STICKERS.forEach(function (s, i) { html += got.indexOf(i) >= 0 ? '<span class="has">' + s + '</span>' : '<span>❓</span>'; });
+    KID_SERIES.forEach(function (k) { h2 += ser.indexOf(k) >= 0 ? '<span class="has" title="' + SERIES[k][1] + '">' + SERIES[k][0] + '</span>' : '<span title="' + SERIES[k][1] + '">❓</span>'; });
+    $('sgrid').innerHTML = html;
+    $('sgrid2').innerHTML = h2;
+    $('sbookSum').textContent = 'My stickers (' + (got.length + ser.length) + ' of ' + (STICKERS.length + KID_SERIES.length) + ')';
+  }
+  function showCele() {
+    hideCele();
+    elCele.classList.add('show');
+    clapDelay = setTimeout(function () { playSound('clap'); clapTimer = setInterval(function () { playSound('clap'); }, 450); }, 225);
+    celeTimer = setTimeout(hideCele, 4800);
+  }
+  function hideCele() {
+    clearTimeout(celeTimer); clearTimeout(clapDelay); clearInterval(clapTimer);
+    celeTimer = clapDelay = clapTimer = null;
+    elCele.classList.remove('show');
+  }
+  function kidsCelebrate(n) {
+    var total = n + missedTurns, p = par();
+    var stars = total <= p ? 3 : total <= p + 2 ? 2 : 1;
+    var sh = '';
+    for (var i = 1; i <= 3; i++) sh += '<span class="' + (i <= stars ? 'on' : 'off') + '">⭐</span>';
+    $('stars').innerHTML = sh;
+    var got = loadStickers(), left = [];
+    STICKERS.forEach(function (s, i) { if (got.indexOf(i) < 0) left.push(i); });
+    var isNew = left.length > 0;
+    var idx = isNew ? left[Math.floor(Math.random() * left.length)] : Math.floor(Math.random() * STICKERS.length);
+    if (isNew) { got.push(idx); saveStickers(got); }
+    $('sticker').innerHTML = '<span class="big">' + STICKERS[idx] + '</span><span>' + (isNew ? 'New sticker!' : 'Another one for you!') + '</span>';
+    if (SERIES[rule.key]) {
+      var ser = loadSeries();
+      if (ser.indexOf(rule.key) < 0) {
+        ser.push(rule.key); saveSeries(ser);
+        $('sticker').innerHTML += '<span class="big">' + SERIES[rule.key][0] + '</span><span>Series badge: ' + SERIES[rule.key][1] + '!</span>';
+      }
+    }
+    renderStickers();
+    $('celeSub').textContent = 'The number was ' + secret + '!';
+    mascot('cheer', 'You did it!');
+    showCele();
+    playSound('kidswin');
+    setTimeout(function () { speak([{ t: 'Yay!', rate: 0.55, pitch: 1.55 }, { t: 'You found it, ' + pick(['superstar', 'champ', 'buddy']) + '!', pitch: 1.35 }, { t: 'It was ' + secret + '!' }]); }, 900);
+  }
+  function kidsReset() {
+    hideCele();
+    missedTurns = 0; ringUntil = 0;
+    clockMood = '';
+    setClockState('sleep');
+    if (!kids) return;
+    mascot('think', timeLimit
+      ? 'Press Start, then guess before the clock runs out!'
+      : 'Hi! I’m thinking of a number from 1 to ' + fmt(max) + '. ' + (rule.key === 'any' ? 'Can you find it?' : 'Read my clue below!'));
+    if (booted) speak([{ t: 'Hi ' + buddy() + '!', rate: 0.85, pitch: 1.35 }, { t: (timeLimit ? 'Press start, then find my number, from 1 to ' : 'Find my number, from 1 to ') + max + '!' }]
+      .concat(KID_RULE_TEXT[rule.key] ? [{ t: KID_RULE_TEXT[rule.key].replace('Clue: ', 'Here is a clue. '), rate: 0.95 }] : []));
+  }
+
+  /* talking bear: the browser reads hints aloud in Kids mode */
+  var voiceOn = true, booted = false;
+  var cachedVoice = null, talking = false, talkTimer = null, curUtter = null;
+  function talkStart(words) {
+    talking = true;
+    elMascot.classList.add('talking');
+    clearTimeout(talkTimer);
+    talkTimer = setTimeout(talkStop, Math.min(10000, 900 + String(words).length * 85));
+  }
+  function talkStop() {
+    talking = false;
+    clearTimeout(talkTimer);
+    elMascot.classList.remove('talking');
+  }
+  function pickVoice() {
+    if (cachedVoice) return cachedVoice;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      var en = vs.filter(function (v) { return /^en/i.test(v.lang); });
+      var tiers = [/Natural|Neural|Online/i, /Google US English|Google UK English Female|Samantha|Karen|Tessa|Moira|Aria|Jenny/i, /Female|Zira|Heera|Veena/i];
+      for (var i = 0; i < tiers.length; i++) {
+        var re = tiers[i], hit = en.filter(function (v) { return re.test(v.name); })[0];
+        if (hit) { cachedVoice = hit; return hit; }
+      }
+      cachedVoice = en.filter(function (v) { return v.localService; })[0] || en[0] || null;
+      return cachedVoice;
+    } catch (e) { return null; }
+  }
+  try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { cachedVoice = null; }; } catch (e) {}
+  /* turn screen text into plain words a speech voice reads smoothly (no spelled-out "B-R-R", emoji or curly quotes) */
+  function cleanSpeech(text) {
+    return String(text)
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/\u00d7/g, ' times ').replace(/=/g, ' is ')
+      .replace(/\bBr{2,}\b!?/gi, '').replace(/\bZz+\b/gi, '')
+      .replace(/\u2026/g, '. ')
+      .replace(/[^\x20-\x7E]/g, ' ')
+      .replace(/\s+([!?.,])/g, '$1')
+      .replace(/\b[A-Z]{2,}\b/g, function (w) { return w.toLowerCase(); })
+      .replace(/\s+/g, ' ').replace(/^[\s.,!?]+/, '').trim();
+  }
+  /* the bear speaks in short parts, each with its own speed and pitch,
+     so key words are stretched and stressed like a person would ("Go... bigger, buddy!") */
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function buddy() { return pick(['buddy', 'pal', 'superstar', 'champ', 'friend']); }
+  function speak(parts) {
+    if (!kids || !voiceOn || !soundOn || !parts || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    if (typeof parts === 'string') parts = [{ t: parts }];
+    var list = parts.map(function (p) { return { t: cleanSpeech(p.t), rate: p.rate || 1, pitch: p.pitch || 1.2 }; })
+                    .filter(function (p) { return p.t; });
+    if (!list.length) return;
+    try {
+      window.speechSynthesis.cancel();
+      /* one calm sentence: normal speed, gentle pitch, no stretched words */
+      var v = pickVoice(), all = list.map(function (p) { return p.t; }).join(' '), token = {};
+      curUtter = token;
+      var u = new SpeechSynthesisUtterance(all);
+      if (v) u.voice = v;
+      u.lang = (v && v.lang) || 'en-US';
+      u.pitch = 1.1; u.rate = 0.95; u.volume = 1;
+      u.onstart = function () { if (curUtter === token) talkStart(all); };
+      u.onend = u.onerror = function () { if (curUtter === token) talkStop(); };
+      window.speechSynthesis.speak(u);
+      talkStart(all);
+    } catch (e) {}
+  }
+  function hintParts(up, res, g) {
+    var b = buddy(), dir, tail;
+    dir = up
+      ? pick([[{ t: 'Go', rate: 0.55, pitch: 1.4 }, { t: 'bigger, ' + b + '!', pitch: 1.3 }],
+              [{ t: 'Bigger', rate: 0.6, pitch: 1.45 }, { t: 'number, ' + b + '!' }],
+              [{ t: 'Up, up,', rate: 0.75, pitch: 1.45 }, { t: 'go bigger!', pitch: 1.3 }]])
+      : pick([[{ t: 'Go', rate: 0.55, pitch: 1.05 }, { t: 'smaller, ' + b + '!' }],
+              [{ t: 'Smaller', rate: 0.6, pitch: 1.05 }, { t: 'number, ' + b + '!' }],
+              [{ t: 'Down, down,', rate: 0.75, pitch: 1.0 }, { t: 'go smaller!' }]]);
+    if (!res.inRange) tail = [{ t: 'Remember, it is between ' + lo + ' and ' + hi + '.', rate: 0.95 }];
+    else if (!res.fitsRule) tail = [{ t: g + ' is not ' + KID_SHORT[rule.key] + '.', rate: 0.95 }, { t: 'Good try!', pitch: 1.35 }];
+    else if (res.t === 'hot') tail = pick([[{ t: 'Ooh,', rate: 0.55, pitch: 1.5 }, { t: 'so close!', pitch: 1.4 }],
+                                           [{ t: 'Wow,', rate: 0.6, pitch: 1.5 }, { t: 'almost there!', pitch: 1.35 }]]);
+    else if (res.t === 'warm') tail = pick([[{ t: 'Getting', rate: 0.9 }, { t: 'warmer!', rate: 0.7, pitch: 1.35 }],
+                                            [{ t: 'Nice,', rate: 0.7, pitch: 1.3 }, { t: 'you are getting close!' }]]);
+    else tail = pick([[{ t: 'Way', rate: 0.5, pitch: 1.0 }, { t: 'far away!' }],
+                      [{ t: 'Not', rate: 0.7 }, { t: 'even close. Keep trying!' }]]);
+    return dir.concat(tail);
+  }
+  function hush() { curUtter = null; talkStop(); try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+
+  /* kids: levels and number series */
+  var KID_SERIES = ['even', 'odd', 'by5', 'by10', 'square', 'pal', 'fib', 'prime'];
+  var KID_RULE_NAMES = { any: 'any number', even: 'even numbers', odd: 'odd numbers', by5: 'count by 5s', by10: 'count by 10s', square: 'square numbers', pal: 'mirror numbers', fib: 'bunny numbers', prime: 'lonely numbers', surprise: 'surprise clue' };
+  var KID_RULE_TEXT = {
+    even: 'Clue: my number is even. It’s in the 2 times table!',
+    odd: 'Clue: my number is odd. It’s not in the 2 times table!',
+    by5: 'Clue: my number is in the 5 times table, like 5, 10, 15…',
+    by10: 'Clue: my number is in the 10 times table, like 10, 20, 30…',
+    square: 'Clue: my number is a square number. Its dots make a square, like 4 = 2 × 2 and 9 = 3 × 3!',
+    pal: 'Clue: my number is a mirror number. It reads the same backward, like 7, 22 or 121!',
+    fib: 'Clue: my number is a bunny number: 1, 2, 3, 5, 8, 13… Each one is the two before it added up, like bunny families growing!',
+    prime: 'Clue: my number is a lonely number. Only 1 and itself can share it equally, like 7 or 13!'
+  };
+  var KID_SHORT = { even: 'even', odd: 'odd', by5: 'in the 5 times table', by10: 'in the 10 times table', square: 'a square number', pal: 'a mirror number', fib: 'a bunny number', prime: 'a lonely number' };
+  var SERIES = { even: ['🧦', 'Even numbers'], odd: ['🎲', 'Odd numbers'], by5: ['🖐️', 'Count by 5s'], by10: ['🔟', 'Count by 10s'], square: ['🟪', 'Square numbers'], pal: ['🪞', 'Mirror numbers'], fib: ['🐇', 'Bunny numbers'], prime: ['🌟', 'Lonely numbers'] };
+
+  function kidsRuleOK(id) {
+    if (id === 'any' || id === 'surprise') return true;
+    if (!SERIES[id]) return false;
+    if (id === 'prime' && kidsLevel === 'little') return false;
+    return buildPool(makeRule(id), kidsMax).length >= 3;
+  }
+  function kidsPick() {
+    if (kidsRule === 'surprise') {
+      var ok = KID_SERIES.filter(kidsRuleOK);
+      return ok.length ? ok[Math.floor(Math.random() * ok.length)] : 'any';
+    }
+    return kidsRuleOK(kidsRule) ? kidsRule : 'any';
+  }
+  function loadSeries() {
+    try {
+      var a = JSON.parse(localStorage.getItem('numguess-series') || '[]');
+      if (a instanceof Array) return a.filter(function (k) { return !!SERIES[k]; });
+    } catch (e) {}
+    return [];
+  }
+  function saveSeries(a) { try { localStorage.setItem('numguess-series', JSON.stringify(a)); } catch (e) {} }
+
+  /* ---------- theme ---------- */
+  var SKINS = ['auto', 'daylight', 'midnight', 'neon', 'space', 'forest', 'sunset'];
+  var KID_SKINS = ['candy', 'ocean', 'jungle', 'rainbow', 'meadow', 'starry'];
+  var currentSkin = 'auto', kidSkin = 'candy';
+  try {
+    var sv = localStorage.getItem('numguess-skin'); if (sv && SKINS.indexOf(sv) >= 0) currentSkin = sv;
+    var ks = localStorage.getItem('numguess-kidskin'); if (ks && KID_SKINS.indexOf(ks) >= 0) kidSkin = ks;
+  } catch (e) {}
+  var themeBtn = $('theme'), themePanel = $('themePanel');
+  /* Classic and Kids each remember their own theme */
+  function applySkin() {
+    var name = kids ? kidSkin : currentSkin;
+    var root = document.documentElement;
+    root.removeAttribute('data-theme');
+    root.removeAttribute('data-skin');
+    if (name === 'daylight') root.setAttribute('data-theme', 'light');
+    else if (name === 'midnight') root.setAttribute('data-theme', 'dark');
+    else if (name !== 'auto') root.setAttribute('data-skin', name);
+    Array.prototype.forEach.call(document.querySelectorAll('.skin'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-skin') === name ? 'true' : 'false');
+    });
+  }
+  function togglePanel(open) {
+    themePanel.hidden = !open;
+    themeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  themeBtn.addEventListener('click', function () { togglePanel(themePanel.hidden); });
+  Array.prototype.forEach.call(document.querySelectorAll('.skin'), function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-skin');
+      if (KID_SKINS.indexOf(v) >= 0) { kidSkin = v; try { localStorage.setItem('numguess-kidskin', v); } catch (e) {} }
+      else { currentSkin = v; try { localStorage.setItem('numguess-skin', v); } catch (e) {} }
+      applySkin();
+      playSound('click');
+    });
   });
+  document.addEventListener('pointerdown', function (e) {
+    if (!themePanel.hidden && !themePanel.contains(e.target) && !themeBtn.contains(e.target)) togglePanel(false);
+  });
+  applySkin();
 
-  /* feedback */
+  /* ---------- sound (generated in the browser, no audio files) ---------- */
+  var soundOn = true;
+  try { if (localStorage.getItem('numguess-sound') === 'off') soundOn = false; } catch (e) {}
+  var audioCtx = null;
+  function ac() {
+    if (!audioCtx) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try { audioCtx = new C(); } catch (e) { return null; }
+    }
+    if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} }
+    return audioCtx;
+  }
+  function tone(freq, delay, dur, type, vol) {
+    var a = ac();
+    if (!a) return;
+    try {
+      var t0 = a.currentTime + delay;
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime((vol || 0.3) * 0.5, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function noise(delay, dur, vol) {
+    var a = ac();
+    if (!a) return;
+    try {
+      var n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      var src = a.createBufferSource(), g = a.createGain();
+      src.buffer = buf; g.gain.value = vol;
+      src.connect(g); g.connect(a.destination);
+      src.start(a.currentTime + delay);
+    } catch (e) {}
+  }
+  var fxBus = null;
+  function fx(a) {
+    if (fxBus) return fxBus;
+    try {
+      var input = a.createGain(), dry = a.createGain(), wet = a.createGain(), conv = a.createConvolver(), comp = a.createDynamicsCompressor();
+      var len = Math.floor(a.sampleRate * 1.4), imp = a.createBuffer(2, len, a.sampleRate);
+      for (var c = 0; c < 2; c++) {
+        var d = imp.getChannelData(c);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+      }
+      conv.buffer = imp; dry.gain.value = 0.85; wet.gain.value = 0.35;
+      input.connect(dry); dry.connect(comp);
+      input.connect(conv); conv.connect(wet); wet.connect(comp);
+      comp.connect(a.destination);
+      fxBus = input;
+    } catch (e) { fxBus = a.destination; }
+    return fxBus;
+  }
+  function voice(freq, delay, dur, type, vol, cutoff, slideTo) {
+    var a = ac();
+    if (!a) return;
+    try {
+      var t0 = a.currentTime + delay;
+      var o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      f.type = 'lowpass'; f.frequency.value = cutoff || 4000;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.setValueAtTime(vol, t0 + Math.max(0.02, dur - 0.1));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(f); f.connect(g); g.connect(fx(a));
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function brass(freq, delay, dur, vol) {
+    voice(freq, delay, dur, 'sawtooth', vol, 2400);
+    voice(freq / 2, delay, dur, 'square', vol * 0.5, 1200);
+  }
+  function applause(delay, dur, vol) {
+    var a = ac();
+    if (!a) return;
+    try {
+      var n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+      var env = 0.5, hold = 0;
+      for (var i = 0; i < n; i++) {
+        if (hold <= 0) { env = 0.25 + Math.random() * 0.75; hold = Math.floor(a.sampleRate * (0.004 + Math.random() * 0.02)); }
+        hold--;
+        var t = i / n, fade = Math.min(1, t * 8) * Math.pow(1 - t, 1.4);
+        d[i] = (Math.random() * 2 - 1) * env * fade;
+      }
+      var src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.5; g.gain.value = vol;
+      src.connect(bp); bp.connect(g); g.connect(a.destination);
+      src.start(a.currentTime + delay);
+    } catch (e) {}
+  }
+  function clapSound() {
+    var a = ac();
+    if (!a) return;
+    try {
+      [0, 0.025].forEach(function (dl, k) {
+        var n = Math.floor(a.sampleRate * 0.09), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+        var src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1500 + k * 400; bp.Q.value = 0.7; g.gain.value = 0.7;
+        src.connect(bp); bp.connect(g); g.connect(a.destination);
+        src.start(a.currentTime + dl);
+      });
+    } catch (e) {}
+  }
+  function playSound(name, arg) {
+    if (!soundOn) return;
+    switch (name) {
+      case 'click': tone(700, 0, 0.04, 'square', 0.18); break;
+      case 'tick':  tone(980, 0, 0.05, 'square', 0.2); break;
+      case 'beat':  tone(arg || 900, 0, 0.06, 'square', 0.22); tone(120, 0, 0.09, 'sine', 0.4); break;
+      case 'clap':  clapSound(); break;
+      case 'ring':  [0, 1, 2, 3, 4, 5].forEach(function (i) { tone(1500, i * 0.1, 0.07, 'square', 0.25); tone(2000, i * 0.1, 0.05, 'sine', 0.2); }); break;
+      case 'kidswin':
+        voice(280, 0, 0.5, 'sawtooth', 0.14, 1800, 620);
+        [1047, 1175, 1319, 1568, 1760, 2093].forEach(function (f, i) { tone(f, 0.55 + i * 0.09, 0.32, 'sine', 0.5); tone(f * 3, 0.55 + i * 0.09, 0.1, 'sine', 0.12); });
+        break;
+      case 'error': tone(170, 0, 0.14, 'square', 0.25); break;
+      case 'cold':  tone(220, 0, 0.22, 'sine', 0.5); break;
+      case 'warm':  tone(330, 0, 0.14, 'triangle', 0.45); tone(440, 0.09, 0.16, 'triangle', 0.45); break;
+      case 'hot':   tone(523, 0, 0.1, 'triangle', 0.5); tone(659, 0.08, 0.1, 'triangle', 0.5); tone(784, 0.16, 0.18, 'triangle', 0.5); break;
+      case 'win':
+        /* two confetti-cannon pops, a brass fanfare, a big chord, applause and sparkles */
+        voice(170, 0, 0.2, 'sine', 0.6, 800, 45);
+        noise(0, 0.1, 0.14);
+        voice(150, 0.14, 0.2, 'sine', 0.6, 800, 40);
+        noise(0.14, 0.1, 0.14);
+        applause(0.3, 2.4, 0.28);
+        [0.26, 0.38, 0.5].forEach(function (t) { brass(392, t, 0.1, 0.12); });
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { brass(f, 0.64, 1.2, 0.1); });
+        voice(130.81, 0.64, 1.2, 'sawtooth', 0.16, 900);
+        [1568, 1976, 2349, 2637, 3136, 3951, 4186].forEach(function (f, i) { voice(f, 0.7 + i * 0.06, 0.2, 'sine', 0.06, 9000); });
+        break;
+      case 'lose':  tone(196, 0, 0.35, 'sawtooth', 0.3); tone(147, 0.22, 0.5, 'sawtooth', 0.3); break;
+    }
+  }
+  var soundBtn = $('sound');
+  function syncSound() { soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem('numguess-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+    syncSound();
+    if (soundOn) playSound('click'); else hush();
+  });
+  syncSound();
+
+  /* ---------- feedback ---------- */
   function say(html) { elFeedback.innerHTML = html; }
-  function sayEmpty() { say('<div class="fb empty">Your hint will show up here.</div>'); }
+  function sayEmpty() { say('<div class="fb empty">' + (kids ? 'Tap the numbers, then press Go!' : 'Your hint will show up here.') + '</div>'); }
   function sayError(msg) {
+    playSound('error');
+    if (kids) speak([{ t: 'Oops!', rate: 0.65, pitch: 1.4 }, { t: msg }]);
     say('<div class="fb err"><span class="msg">' + msg + '</span></div>');
     elInput.classList.remove('shake');
     void elInput.offsetWidth;
     elInput.classList.add('shake');
   }
   function sayHint(t, up) {
+    if (kids) {
+      say('<div class="fb ' + t + '"><span class="arrow">' + (up ? UP : DOWN) + '</span><div><span class="go">' + (up ? 'Go bigger!' : 'Go smaller!') + '</span><span class="ph">' + KID_TEMP[t] + '</span></div></div>');
+      return;
+    }
     say('<div class="fb ' + t + '"><span class="arrow">' + (up ? UP : DOWN) + '</span><div><span class="go">' + (up ? 'Go higher.' : 'Go lower.') + '</span><span class="ph">' + pickWord(t) + '</span></div></div>');
   }
   function sayInfo(msg) { say('<div class="fb"><span>' + msg + '</span></div>'); }
 
   function buildTicks() {
-    var step = TICK_STEP[max], vals = [1];
-    for (var v = step; v < max; v += step) { if (pct(v) > 6 && pct(v) < 94) vals.push(v); }
-    vals.push(max);
+    var vals = [1], v;
+    if (rule.log) { for (v = 10; v <= max; v *= 10) vals.push(v); }
+    else { var step = LIN_STEP[max]; for (v = step; v < max; v += step) vals.push(v); }
+    if (vals[vals.length - 1] !== max) vals.push(max);
+    var out = [], last = -100;
+    vals.forEach(function (n, i) {
+      var p = pct(n);
+      if (p - last < 7) {
+        if (i === vals.length - 1 && out.length > 1) { out[out.length - 1] = n; last = p; }
+        return;
+      }
+      out.push(n); last = p;
+    });
     elTicks.innerHTML = '';
-    vals.forEach(function (n) {
+    out.forEach(function (n) {
       var t = document.createElement('div');
       t.className = 'tick';
       t.style.left = pct(n) + '%';
@@ -433,9 +1692,15 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
     if (over) { elTip.textContent = ''; return; }
     var c = cands(), m = middle(c), base;
     var what = rule.key === 'any' ? 'are possible' : 'fit the rule';
-    if (!guesses.length) base = 'Tip: ' + fmt(c.length) + ' numbers ' + what + '. Start with the middle one, ' + m + ', to rule out about half.';
-    else if (c.length <= 3) base = 'Only ' + c.length + ' ' + (c.length === 1 ? 'number is' : 'numbers are') + ' left. Pick any of them.';
-    else base = 'Tip: ' + fmt(c.length) + ' numbers still ' + what + '. The middle one is ' + m + '.';
+    if (!guesses.length) {
+      base = 'Tip: ' + fmt(c.length) + ' numbers ' + what + '. Start with the middle one, ' + m + ', to rule out about half.';
+      if (pool.length <= 3) base = 'Only ' + pool.length + ' numbers fit this combination, so it’s mostly luck. ' + base;
+    } else if (c.length <= 3) {
+      base = 'Only ' + c.length + ' ' + (c.length === 1 ? 'number is' : 'numbers are') + ' left. Pick any of them.';
+    } else {
+      base = 'Tip: ' + fmt(c.length) + ' numbers still ' + what + '. The middle one is ' + m + '.';
+    }
+    if (limit && limit - guesses.length === 1) base = 'Last try! ' + base;
     elTip.textContent = (extra ? extra + ' ' : '') + base;
   }
 
@@ -458,7 +1723,7 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
 
   function renderMeter() {
     var p = par(), tries = guesses.length;
-    var total = Math.min(24, Math.max(p + 2, tries + (over ? 0 : 1)));
+    var total = limit ? limit : Math.min(24, Math.max(p + 2, tries + (over ? 0 : 1)));
     elMeter.innerHTML = '';
     for (var i = 0; i < total; i++) {
       var d = document.createElement('span');
@@ -479,15 +1744,60 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
     elPins.appendChild(p);
   }
 
+  function renderRecord() {
+    $('sStreak').textContent = stats.streak;
+    $('rPlayed').textContent = stats.played;
+    $('rWin').textContent = stats.played ? Math.round(stats.won / stats.played * 100) + '%' : '–';
+    $('rStreak').textContent = stats.streak;
+    $('rBest').textContent = stats.bestStreak;
+    $('rAvg').textContent = stats.won ? (stats.totalTries / stats.won).toFixed(1) : '–';
+    $('rDaily').textContent = dailyStreakNow();
+  }
+
+  function updateParNote() {
+    $('parNote').textContent = 'Par is the most tries that perfect play ever needs for this range and rule, which is ' + par() + ' here. Always guess the middle of the numbers still possible and you’ll finish at or under par. Dots past par turn amber. ' +
+      (limit ? 'You have par plus ' + EXTRA_TRIES + ' tries in this game, ' + limit + ' in total.' : 'In challenge mode you get par plus ' + EXTRA_TRIES + ' tries.');
+  }
+
+  function syncSetup() { if (kids) syncKidsSetup(); else syncSetupClassic(); }
+  function syncSetupClassic() {
+    function press(sel, attr, val) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute(attr)) === String(val) ? 'true' : 'false');
+      });
+    }
+    press('#typeGroup button', 'data-type', gameType);
+    press('#rangeGroup button', 'data-max', cfgMax);
+    press('#ruleGroup button', 'data-rule', ruleId);
+    press('#modeGroup button', 'data-mode', tryMode);
+    press('#speedGroup button', 'data-speed', speed);
+    $('speedGroup').hidden = tryMode !== 'timer';
+    $('practiceOpts').hidden = gameType === 'daily';
+    $('dailyNote').hidden = gameType !== 'daily';
+    elReveal.hidden = gameType === 'daily';
+    $('setupSum').textContent = gameType === 'daily'
+      ? 'Daily, 1 to ' + fmt(max) + ', ' + rule.name
+      : '1 to ' + fmt(cfgMax) + ', ' + RULE_NAMES[ruleId] + (tryMode === 'challenge' ? ', challenge' : tryMode === 'timer' ? ', timer, ' + SPEEDS[speed] + ' s per guess' : '');
+    if (gameType === 'daily') { elBadge.hidden = false; elBadge.textContent = 'Daily challenge, ' + dailyDate + '. ' + limit + ' tries.'; }
+    else if (limit) { elBadge.hidden = false; elBadge.textContent = 'Challenge mode: ' + limit + ' tries'; }
+    else if (timeLimit) { elBadge.hidden = false; elBadge.textContent = 'Timer challenge: ' + timeLimit + ' seconds per guess'; }
+    else elBadge.hidden = true;
+    $('modeNote').textContent = tryMode === 'challenge'
+      ? 'You get par plus ' + EXTRA_TRIES + ' tries. Running out is a loss.'
+      : tryMode === 'timer'
+        ? 'Unlimited tries, but each guess has ' + SPEEDS[speed] + ' seconds. The clock starts when you press Start and restarts after every guess. A tick beat speeds up in the last ' + (timeLimit ? beatWindow() : Math.min(max <= 50 ? 3 : max <= 500 ? 5 : 10, SPEEDS[speed])) + ' seconds.'
+        : 'No limits. Take your time.';
+  }
+
   function render() {
     if (over) elRange.textContent = revealed ? 'The number was ' + secret + '.' : 'It was ' + secret + '.';
     else if (lo === hi) elRange.textContent = 'It has to be ' + lo + '.';
     else elRange.textContent = 'It’s between ' + fmt(lo) + ' and ' + fmt(hi) + '.';
 
     elRuleText.hidden = rule.key === 'any';
-    elRuleText.textContent = rule.text;
+    elRuleText.textContent = kids ? (KID_RULE_TEXT[rule.key] || rule.text) : rule.text;
 
-    elBoard.classList.toggle('won', over);
+    elBoard.classList.toggle('won', over && outcome === 'win');
     elLive.style.left = pct(lo) + '%';
     elLive.style.width = Math.max(pct(hi) - pct(lo), 0) + '%';
 
@@ -513,117 +1823,332 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
       li.className = g.temp;
       var s = document.createElement('span'); s.textContent = g.n;
       var sm = document.createElement('small');
-      sm.textContent = g.temp === 'win' ? 'correct' : (g.n < secret ? 'too low' : 'too high');
+      sm.textContent = g.temp === 'win' ? 'correct' : kids ? (g.n < secret ? 'too small' : 'too big') : (g.n < secret ? 'too low' : 'too high');
       li.appendChild(s); li.appendChild(sm);
       elHistory.appendChild(li);
     });
 
-    $('sTries').textContent = guesses.length;
+    $('sTries').textContent = limit ? guesses.length + ' / ' + limit : guesses.length;
     $('sLeft').textContent = over ? 1 : fmt(cands().length);
     $('sPar').textContent = par();
     var b = getBest();
     $('sBest').textContent = b ? b : '–';
+    updateParNote();
     renderMeter();
+    renderRecord();
+  }
+
+  /* ---------- game flow ---------- */
+  function processGuess(g) {
+    var inRange = g >= lo && g <= hi, fitsRule = rule.test(g);
+    var t = g === secret ? 'win' : temp(Math.abs(g - secret));
+    guesses.push({ n: g, temp: t });
+    if (g === secret) { lo = hi = secret; return { t: t, win: true, inRange: inRange, fitsRule: fitsRule }; }
+    if (g < secret) lo = Math.max(lo, g + 1); else hi = Math.min(hi, g - 1);
+    var c = cands();
+    lo = c[0]; hi = c[c.length - 1];
+    return { t: t, win: false, inRange: inRange, fitsRule: fitsRule };
+  }
+
+  function showResult(title, text, lost) {
+    $('resultTitle').textContent = title;
+    $('resultText').textContent = text;
+    elResult.className = 'result' + (lost ? ' lost' : ' winpop');
+    $('again').hidden = gameType === 'daily';
+    $('toPractice').hidden = gameType !== 'daily';
+    $('resultNext').textContent = gameType === 'daily' ? 'Next daily puzzle in ' + untilNext() + '.' : '';
+    elControls.hidden = true;
+    elStartBox.hidden = true;
+    elResult.hidden = false;
+  }
+
+  function finish(out, silent) {
+    stopClock();
+    over = true; outcome = out; revealed = out !== 'win'; lo = hi = secret;
+    var n = guesses.length, p = par(), title, text;
+    if (out === 'win') {
+      var best = getBest(), isBest = !silent && (!best || n < best);
+      if (isBest) setBest(n);
+      title = 'You got it in ' + n + ' ' + plural(n) + '.';
+      text = n === 1 ? 'One try is pure luck. ' : '';
+      text += n <= p
+        ? 'That’s at or under par (' + p + '), the most tries perfect play ever needs.'
+        : 'That’s ' + (n - p) + ' over par (' + p + '), the most tries perfect play ever needs. Guessing the middle of what’s left each time keeps you at or under it.';
+      if (isBest) text += ' New best for this range and rule.';
+      if (kids) { title = 'You found it!'; text = 'My number was ' + secret + '. You used ' + n + ' ' + plural(n) + '.'; }
+      else if (timeLimit) {
+        text += ' You took ' + elapsedSec + ' seconds in total, with ' + timeLimit + ' seconds per guess.';
+        var bt = getBestTime();
+        if (!silent && (!bt || elapsedSec < bt)) { setBestTime(elapsedSec); text += ' New fastest time for this range and rule.'; }
+      }
+    } else if (out === 'lose') {
+      title = 'Out of tries. The number was ' + secret + '.';
+      text = 'You used all ' + limit + ' tries (par is ' + p + '). Your streak starts over.';
+    } else if (out === 'time') {
+      title = 'Time’s up! The number was ' + secret + '.';
+      text = 'You made ' + n + ' ' + plural(n) + ' before the ' + timeLimit + '-second clock ran out on your next guess (par is ' + p + '). Your streak starts over.';
+    } else {
+      title = 'The number was ' + secret + '.';
+      text = 'You gave up this round, so your streak starts over.';
+    }
+    if (!silent && !kids) {
+      recordResult(out === 'win', n);
+      if (gameType === 'daily') recordDaily(out === 'win');
+    }
+    if (gameType === 'daily' && out === 'win') text += ' Daily streak: ' + dailyStreakNow() + '.';
+    showResult(title, text, out !== 'win');
+    if (!silent) {
+      if (kids && out === 'win') kidsCelebrate(n); else playSound(out === 'win' ? 'win' : 'lose');
+      if (out === 'win') confetti();
+    }
+  }
+
+  /* timer challenge: a countdown for every guess, with a tick beat at the end */
+  function fmtTime(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function beatWindow() { return Math.min(max <= 50 ? 3 : max <= 500 ? 5 : 10, timeLimit); }
+  function stopClock() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    if (timerState === 'running') elapsedSec = Math.round((Date.now() - timerStart) / 1000);
+    timerState = timeLimit ? 'done' : 'none';
+    setClockState('sleep');
+  }
+  function restartGuessClock() {
+    timerEnd = Date.now() + timeLimit * 1000;
+    lastBeatKey = '';
+    elClock.classList.remove('low');
+  }
+  function tickClock() {
+    if (timerState !== 'running') return;
+    var rem = Math.max(0, timerEnd - Date.now());
+    elClockTime.textContent = fmtTime(Math.ceil(rem / 1000));
+    elClockFill.style.width = (rem / (timeLimit * 1000) * 100) + '%';
+    var w = beatWindow();
+    elClock.classList.toggle('low', rem <= w * 1000);
+    if (kids) setClockState(Date.now() < ringUntil ? 'ring' : rem <= w * 1000 ? 'hurry' : 'run');
+    if (rem > 0 && rem <= w * 1000) {
+      /* one beat a second, then twice a second, then four times a second */
+      var step = rem > 2000 ? 1000 : rem > 1000 ? 500 : 250;
+      var key = step + ':' + Math.ceil(rem / step);
+      if (key !== lastBeatKey) {
+        lastBeatKey = key;
+        playSound('beat', 700 + (1 - rem / (w * 1000)) * 700);
+        elClock.classList.remove('beat');
+        void elClock.offsetWidth;
+        elClock.classList.add('beat');
+      }
+    }
+    if (rem <= 0 && !over && kids) { kidsTimeout(); return; }
+    if (rem <= 0 && !over) {
+      finish('time');
+      elFeedback.innerHTML = '';
+      renderTip();
+      render();
+      focusResult();
+    }
+  }
+  function startClock() {
+    if (timerState !== 'idle') return;
+    timerState = 'running';
+    timerStart = Date.now();
+    timerEnd = timerStart + timeLimit * 1000;
+    lastBeatKey = '';
+    timerId = setInterval(tickClock, 100);
+    elStartBox.hidden = true;
+    elControls.hidden = false;
+    playSound('click');
+    if (kids) { mascot('wow', 'Go go go!'); speak([{ t: 'Ready,', rate: 0.75 }, { t: 'go go go!', rate: 1.2, pitch: 1.35 }]); }
+    tickClock();
+    elInput.focus();
+  }
+
+  function focusResult() {
+    var b = $('again').hidden ? $('copy') : $('again');
+    b.focus();
   }
 
   function reset(note) {
-    rule = makeRule(ruleId);
-    pool = [];
-    for (var n = 1; n <= max; n++) if (rule.test(n)) pool.push(n);
-    secret = pool[Math.floor(Math.random() * pool.length)];
+    var replay = null;
+    if (gameType === 'daily') {
+      dailyDate = todayUTC();
+      var cfg = dailyConfig(dailyDate);
+      max = cfg.max; rule = cfg.rule; pool = cfg.pool; secret = cfg.secret;
+      try {
+        var sd = JSON.parse(localStorage.getItem('numguess-daily') || 'null');
+        if (sd && sd.date === dailyDate && sd.g instanceof Array) replay = sd.g;
+      } catch (e) {}
+    } else {
+      max = cfgMax; rule = makeRule(kids ? kidsPick() : ruleId); pool = buildPool(rule, max);
+      secret = pool[Math.floor(Math.random() * pool.length)];
+    }
     lo = pool[0]; hi = pool[pool.length - 1];
-    guesses = []; over = false; revealed = false; justAdded = false;
+    limit = (gameType === 'daily' || tryMode === 'challenge') ? par() + EXTRA_TRIES : 0;
+    stopClock();
+    timeLimit = (gameType === 'practice' && tryMode === 'timer') ? SPEEDS[speed] : 0;
+    if (kids && timeLimit && max >= 500) timeLimit = kidsClock === 'slow' ? 45 : 20;
+    timerState = timeLimit ? 'idle' : 'none';
+    elapsedSec = 0;
+    guesses = []; over = false; revealed = false; outcome = ''; justAdded = false;
     elInput.value = '';
-    elControls.hidden = false;
+    elControls.hidden = timeLimit > 0;
+    elStartBox.hidden = !(timeLimit > 0);
+    elClock.hidden = !(timeLimit > 0);
+    elClock.classList.remove('low');
+    elClockTime.textContent = fmtTime(timeLimit);
+    elClockFill.style.width = '100%';
+    $('startText').textContent = 'Beat the clock: ' + timeLimit + ' seconds for every guess, unlimited tries. The clock starts when you press Start and restarts after each guess.';
     elResult.hidden = true;
-    syncSetupButtons();
+    elShareBox.hidden = true;
+    $('copyMsg').textContent = '';
     buildTicks();
-    if (note) sayInfo(note); else sayEmpty();
+
+    var resumed = false;
+    if (replay && replay.length) {
+      replay.forEach(function (g) {
+        if (over || typeof g !== 'number' || g < 1 || g > max) return;
+        var res = processGuess(g);
+        if (res.win) finish('win', true);
+        else if (limit && guesses.length >= limit) finish('lose', true);
+      });
+      resumed = guesses.length > 0;
+    }
+    syncSetup();
+    if (over) elFeedback.innerHTML = '';
+    else if (resumed) sayInfo('Welcome back. Your guesses so far are on the line.');
+    else if (gameType === 'daily') sayInfo('Today’s puzzle: 1 to ' + fmt(max) + ', ' + rule.name + '. You have ' + limit + ' tries.');
+    else if (note) sayInfo(note);
+    else sayEmpty();
+    kidsReset();
     renderTip();
     render();
   }
 
   function confetti() {
     if (reduceMotion) return;
-    var host = document.createElement('div');
-    host.className = 'confetti';
-    var colors = ['--win', '--focus', '--warm', '--hot', '--cold'];
-    for (var i = 0; i < 40; i++) {
-      var s = document.createElement('span');
-      s.style.left = (Math.random() * 100) + '%';
-      s.style.background = 'var(' + colors[i % colors.length] + ')';
-      s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
-      s.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
-      s.style.animationDelay = (Math.random() * 0.4) + 's';
-      host.appendChild(s);
-    }
-    document.body.appendChild(host);
-    setTimeout(function () { if (host.parentNode) host.parentNode.removeChild(host); }, 2600);
-  }
+    var cv = document.createElement('canvas');
+    if (!cv.getContext) return;
+    var W = window.innerWidth || 600, H = window.innerHeight || 800;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.className = 'confetti-cv';
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var c2 = cv.getContext('2d');
+    if (!c2) return;
+    c2.scale(dpr, dpr);
+    document.body.appendChild(cv);
 
-  function showResult(title, text, lost) {
-    $('resultTitle').textContent = title;
-    $('resultText').textContent = text;
-    elResult.className = 'result' + (lost ? ' lost' : '');
-    elControls.hidden = true;
-    elResult.hidden = false;
+    var palette = ['#FFD84D', '#FFFFFF'];
+    try {
+      var cs = getComputedStyle(document.documentElement);
+      ['--win', '--focus', '--warm', '--hot', '--cold'].forEach(function (v) {
+        var x = cs.getPropertyValue(v).trim();
+        if (x) palette.push(x);
+      });
+    } catch (e) {}
+    if (palette.length < 4) palette = palette.concat(['#2D4BFF', '#D23B2A', '#1F8A5B', '#C98410']);
+
+    var k = Math.min(H, 900) / 800, small = W < 500;
+    var ps = [], pending = 3, last = 0, finished = false;
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
+
+    function burst(x, y, angle, spread, count, v0, v1) {
+      for (var i = 0; i < count; i++) {
+        var a = angle + (Math.random() - 0.5) * spread, sp = v0 + Math.random() * (v1 - v0);
+        ps.push({
+          x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          w: 6 + Math.random() * 5, h: 10 + Math.random() * 7,
+          c: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+          wob: Math.random() * 6.28, ws: 0.08 + Math.random() * 0.18,
+          circle: Math.random() < 0.2
+        });
+      }
+    }
+    function later(ms, fn) { setTimeout(function () { fn(); pending--; }, ms); }
+    later(0, function () { burst(W * 0.03, H + 10, -Math.PI * 0.35, 0.55, small ? 50 : 75, 20 * k, 34 * k); });
+    later(140, function () { burst(W * 0.97, H + 10, -Math.PI * 0.65, 0.55, small ? 50 : 75, 20 * k, 34 * k); });
+    later(640, function () { burst(W * 0.5, H * 0.38, 0, Math.PI * 2, small ? 70 : 110, 5 * k, 15 * k); });
+
+    function done() {
+      if (finished) return;
+      finished = true;
+      if (cv.parentNode) cv.parentNode.removeChild(cv);
+    }
+    function frame(now) {
+      if (finished) return;
+      if (!last) last = now;
+      var dt = Math.min(2.2, (now - last) / 16.67);
+      last = now;
+      c2.clearRect(0, 0, W, H);
+      for (var i = ps.length - 1; i >= 0; i--) {
+        var p = ps[i];
+        p.vy += 0.24 * dt;
+        var drag = Math.pow(0.965, dt);
+        p.vx *= drag; p.vy *= drag;
+        p.wob += p.ws * dt;
+        p.x += (p.vx + Math.sin(p.wob) * 0.7) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        if (p.y > H + 30 || p.x < -100 || p.x > W + 100) { ps.splice(i, 1); continue; }
+        c2.save();
+        c2.translate(p.x, p.y);
+        c2.rotate(p.rot);
+        c2.scale(1, Math.cos(p.wob));
+        c2.fillStyle = p.c;
+        if (p.circle) { c2.beginPath(); c2.arc(0, 0, p.w / 2, 0, 6.283); c2.fill(); }
+        else c2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        c2.restore();
+      }
+      if (pending > 0 || ps.length) raf(frame); else done();
+    }
+    raf(frame);
+    setTimeout(done, 7000);
   }
 
   function submit(e) {
     e.preventDefault();
-    if (over) return;
+    if (over || timerState === 'idle') return;
     var raw = elInput.value.trim(), g = Number(raw);
     if (raw === '' || !/^[0-9]+$/.test(raw)) { sayError('Enter a whole number, like ' + middle(cands()) + '.'); return; }
     if (g < 1 || g > max) { sayError('Pick a number from 1 to ' + fmt(max) + '.'); return; }
     if (guesses.some(function (x) { return x.n === g; })) { sayError('You already tried ' + g + '. Pick a different number.'); return; }
 
-    var inRange = g >= lo && g <= hi;
-    var fitsRule = rule.test(g);
-    var t = g === secret ? 'win' : temp(Math.abs(g - secret));
-    guesses.push({ n: g, temp: t });
+    var res = processGuess(g);
     justAdded = true;
     elInput.value = '';
+    if (gameType === 'daily') saveDaily();
 
-    if (g === secret) {
-      over = true; lo = hi = secret;
-      var n = guesses.length, p = par(), best = getBest(), isBest = !best || n < best;
-      if (isBest) setBest(n);
-      var text = n === 1 ? 'One try is pure luck. ' : '';
-      text += n <= p
-        ? 'That’s at or under par (' + p + '), the most tries perfect play ever needs.'
-        : 'That’s ' + (n - p) + ' over par (' + p + '), the most tries perfect play ever needs. Guessing the middle of what’s left each time keeps you at or under it.';
-      if (isBest) text += ' New best for this range and rule.';
-      showResult('You got it in ' + n + ' ' + plural(n) + '.', text, false);
-      sayEmpty();
+    if (res.win || (limit && guesses.length >= limit)) {
+      finish(res.win ? 'win' : 'lose');
       elFeedback.innerHTML = '';
       renderTip();
       render();
-      confetti();
-      $('again').focus();
+      focusResult();
       return;
     }
 
-    if (g < secret) lo = Math.max(lo, g + 1); else hi = Math.min(hi, g - 1);
-    var c = cands();
-    lo = c[0]; hi = c[c.length - 1];
-
-    sayHint(t, g < secret);
+    if (timeLimit) restartGuessClock();
+    sayHint(res.t, g < secret);
+    playSound(res.t);
+    if (kids) {
+      kidsReact(res.t);
+      if (!res.inRange) mascot('think', 'Remember, it’s between ' + fmt(lo) + ' and ' + fmt(hi) + '!');
+      else if (!res.fitsRule) mascot('think', g + ' isn’t ' + KID_SHORT[rule.key] + ', but good try!');
+      speak(hintParts(g < secret, res, g));
+    }
     var extra = '';
-    if (!inRange) extra = g + ' was already ruled out, so it didn’t narrow anything.';
-    else if (!fitsRule) extra = g + ' isn’t ' + rule.short + ', so it can’t be the answer, but it still narrows the range.';
+    if (!res.inRange) extra = g + ' was already ruled out, so it didn’t narrow anything.';
+    else if (!res.fitsRule) extra = g + ' isn’t ' + rule.short + ', so it can’t be the answer, but it still narrows the range.';
     renderTip(extra);
     render();
     elInput.focus();
   }
 
-  function reveal() {
-    if (over) return;
-    over = true; revealed = true; lo = hi = secret;
-    showResult('The number was ' + secret + '.', 'Not this time. Start a new round with a fresh number.', true);
+  function giveUp() {
+    if (over || gameType === 'daily') return;
+    finish('giveup');
     elFeedback.innerHTML = '';
     renderTip();
     render();
-    $('again').focus();
+    focusResult();
   }
 
   function step(d) {
@@ -632,24 +2157,51 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
     if (isNaN(v)) v = middle(cands()); else v += d;
     v = Math.min(max, Math.max(1, v));
     elInput.value = v;
+    playSound('click');
     renderGhost();
   }
 
-  /* number line: tap or drag to pick */
+  /* ---------- sharing ---------- */
+  function shareText() {
+    var sq = guesses.map(function (g) { return SQUARES[g.temp] || ''; }).join('');
+    var head = gameType === 'daily' ? 'Number guesser, daily ' + dailyDate : 'Number guesser';
+    var res;
+    if (outcome === 'win') res = 'Solved in ' + guesses.length + (limit ? '/' + limit : '') + ' (par ' + par() + ')' + (timeLimit ? ', ' + timeLimit + 's per guess' : '');
+    else if (outcome === 'time') res = 'Out of time, ' + guesses.length + ' ' + plural(guesses.length) + ' (par ' + par() + '), ' + timeLimit + 's per guess';
+    else if (outcome === 'lose') res = 'Missed it, ' + guesses.length + '/' + limit + ' (par ' + par() + ')';
+    else res = 'Gave up after ' + guesses.length + ' ' + plural(guesses.length);
+    var link = (location.protocol === 'http:' || location.protocol === 'https:') ? '\n' + location.origin + location.pathname : '';
+    return head + '\n1 to ' + fmt(max) + ', ' + rule.name + '\n' + res + '\n' + sq + link;
+  }
+  function copyShare() {
+    var text = shareText();
+    function fallback() {
+      elShareBox.hidden = false;
+      elShareBox.value = text;
+      elShareBox.focus();
+      elShareBox.select();
+      $('copyMsg').textContent = 'Press Ctrl+C (or long-press) to copy.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { $('copyMsg').textContent = 'Copied!'; }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- number line: tap or drag to pick ---------- */
   var dragging = false;
   function pickFromEvent(e) {
     var r = elTrack.getBoundingClientRect();
-    var f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    var target = Math.round(1 + f * (max - 1));
+    var f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 100;
     var c = cands(), best = c[0];
-    c.forEach(function (n) { if (Math.abs(n - target) < Math.abs(best - target)) best = n; });
+    c.forEach(function (n) { if (Math.abs(pct(n) - f) < Math.abs(pct(best) - f)) best = n; });
     elInput.value = best;
     renderGhost();
   }
   elTrackWrap.addEventListener('pointerdown', function (e) {
-    if (over) return;
+    if (over || timerState === 'idle') return;
     dragging = true;
     try { elTrackWrap.setPointerCapture(e.pointerId); } catch (err) {}
+    playSound('click');
     pickFromEvent(e);
   });
   elTrackWrap.addEventListener('pointermove', function (e) { if (dragging) pickFromEvent(e); });
@@ -657,6 +2209,7 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
     elTrackWrap.addEventListener(ev, function () { dragging = false; });
   });
 
+  /* ---------- events ---------- */
   $('form').addEventListener('submit', submit);
   elInput.addEventListener('input', renderGhost);
   elInput.addEventListener('keydown', function (e) {
@@ -667,31 +2220,168 @@ h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; margin: 0 0 6px; lette
   $('minus').addEventListener('click', function () { step(-1); });
   $('suggest').addEventListener('click', function () {
     elInput.value = middle(cands());
+    playSound('click');
+    if (kids) speak([{ t: 'Let me think.' }, { t: 'try ' + elInput.value + ', ' + buddy() + '!', pitch: 1.3 }]);
     renderGhost();
     elInput.focus();
     elInput.select();
   });
-  $('reveal').addEventListener('click', reveal);
+  elReveal.addEventListener('click', giveUp);
+  $('startBtn').addEventListener('click', startClock);
   $('again').addEventListener('click', function () { reset(); elInput.focus(); });
+  $('toPractice').addEventListener('click', function () {
+    gameType = 'practice'; saveSettings();
+    reset('Practice round: 1 to ' + fmt(cfgMax) + ', ' + RULE_NAMES[ruleId] + '.');
+    elInput.focus();
+  });
+  $('copy').addEventListener('click', copyShare);
 
-  Array.prototype.forEach.call(document.querySelectorAll('#rangeGroup button'), function (btn) {
+  function newGameNote() { return 'New game: 1 to ' + fmt(cfgMax) + ', ' + RULE_NAMES[ruleId] + (tryMode === 'challenge' ? ', challenge mode.' : tryMode === 'timer' ? ', timer mode, ' + SPEEDS[speed] + ' seconds per guess.' : '.'); }
+  Array.prototype.forEach.call(document.querySelectorAll('#typeGroup button'), function (btn) {
     btn.addEventListener('click', function () {
-      max = parseInt(btn.getAttribute('data-max'), 10);
+      gameType = btn.getAttribute('data-type');
       saveSettings();
-      reset('New game: 1 to ' + fmt(max) + ', ' + RULE_NAMES[ruleId] + '.');
+      reset(gameType === 'practice' ? newGameNote() : '');
     });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('#rangeGroup button'), function (btn) {
+    btn.addEventListener('click', function () { cfgMax = parseInt(btn.getAttribute('data-max'), 10); saveSettings(); reset(newGameNote()); });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('#ruleGroup button'), function (btn) {
+    btn.addEventListener('click', function () { ruleId = btn.getAttribute('data-rule'); saveSettings(); reset(newGameNote()); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#modeGroup button'), function (btn) {
+    btn.addEventListener('click', function () { tryMode = btn.getAttribute('data-mode'); saveSettings(); reset(newGameNote()); });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#speedGroup button'), function (btn) {
+    btn.addEventListener('click', function () { speed = btn.getAttribute('data-speed'); saveSettings(); reset(newGameNote()); });
+  });
+
+  /* kids mode controls */
+  $('modeClassic').addEventListener('click', function () { if (kids) toggleKids(); });
+  $('modeKids').addEventListener('click', function () { if (!kids) toggleKids(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#kVoice button'), function (btn) {
     btn.addEventListener('click', function () {
-      ruleId = btn.getAttribute('data-rule');
-      saveSettings();
-      reset('New game: 1 to ' + fmt(max) + ', ' + RULE_NAMES[ruleId] + '.');
+      voiceOn = btn.getAttribute('data-kvoice') === 'on';
+      saveKids(); syncKidsSetup();
+      if (voiceOn) speak([{ t: 'Yay!', rate: 0.6, pitch: 1.5 }, { t: 'I can talk now!' }]); else hush();
     });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#kRange button'), function (btn) {
+    btn.addEventListener('click', function () {
+      kidsMax = parseInt(btn.getAttribute('data-kmax'), 10); cfgMax = kidsMax;
+      if (!kidsRuleOK(kidsRule)) kidsRule = 'any';
+      saveKids();
+      reset('New game: 1 to ' + kidsMax + '. Good luck!');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#kLevel button'), function (btn) {
+    btn.addEventListener('click', function () {
+      kidsLevel = btn.getAttribute('data-klevel');
+      if (kidsLevel === 'little' && kidsMax > 100) kidsMax = 100;
+      cfgMax = kidsMax;
+      if (!kidsRuleOK(kidsRule)) kidsRule = 'any';
+      saveKids();
+      reset(kidsLevel === 'big' ? 'Big kid level! Bigger numbers and new clues.' : 'Little level. Let’s play!');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#kRule button'), function (btn) {
+    btn.addEventListener('click', function () {
+      if (btn.disabled) return;
+      kidsRule = btn.getAttribute('data-krule');
+      saveKids();
+      reset('New clue: ' + KID_RULE_NAMES[kidsRule] + '!');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#kClock button'), function (btn) {
+    btn.addEventListener('click', function () {
+      kidsClock = btn.getAttribute('data-kclock'); applyKidsClock(); saveKids();
+      reset(kidsClock === 'off' ? 'No clock. Take your time!' : 'The clock is on. Ready?');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#numpad button'), function (b) {
+    b.addEventListener('click', function () {
+      if (over || timerState === 'idle') return;
+      var k = b.getAttribute('data-k'), v = elInput.value;
+      if (k === 'go') { submit({ preventDefault: function () {} }); return; }
+      if (k === 'back') elInput.value = v.slice(0, -1);
+      else if (v.length < String(max).length) elInput.value = (v === '0' ? '' : v) + k;
+      playSound('click');
+      renderGhost();
+    });
+  });
+  elCele.addEventListener('click', hideCele);
+  var stickersArmed = false, stickersTimer = null;
+  $('resetStickers').addEventListener('click', function () {
+    var b = this;
+    if (!stickersArmed) {
+      stickersArmed = true; b.textContent = 'Tap again to clear them all';
+      stickersTimer = setTimeout(function () { stickersArmed = false; b.textContent = 'Clear my stickers'; }, 3500);
+    } else {
+      clearTimeout(stickersTimer); stickersArmed = false; b.textContent = 'Clear my stickers';
+      saveStickers([]); saveSeries([]); renderStickers();
+    }
+  });
+
+  /* par hint */
+  var parBtn = $('parInfo'), parNote = $('parNote');
+  parBtn.addEventListener('click', function () {
+    var open = parNote.hidden;
+    parNote.hidden = !open;
+    parBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!themePanel.hidden) { togglePanel(false); themeBtn.focus(); }
+    if (!parNote.hidden) { parNote.hidden = true; parBtn.setAttribute('aria-expanded', 'false'); parBtn.focus(); }
+  });
+
+  /* reset stats (two clicks to confirm) */
+  var resetArmed = false, resetTimer = null;
+  $('resetStats').addEventListener('click', function () {
+    var b = this;
+    if (!resetArmed) {
+      resetArmed = true;
+      b.textContent = 'Click again to confirm';
+      resetTimer = setTimeout(function () { resetArmed = false; b.textContent = 'Reset my stats'; }, 3500);
+    } else {
+      clearTimeout(resetTimer); resetArmed = false; b.textContent = 'Reset my stats';
+      stats = freshStats(); saveStats();
+      try { localStorage.removeItem('numguess-dstats'); } catch (e) {}
+      renderRecord();
+    }
+  });
+
+  /* on-screen keypad: can be shown or hidden in either mode, remembered for each */
+  var padPrefs = { classic: false, kids: true };
+  try {
+    var pp = JSON.parse(localStorage.getItem('numguess-pad') || 'null');
+    if (pp) { padPrefs.classic = !!pp.classic; padPrefs.kids = pp.kids !== false; }
+  } catch (e) {}
+  function padOn() { return kids ? padPrefs.kids : padPrefs.classic; }
+  function syncPad() {
+    var on = padOn(), b = $('padToggle');
+    $('numpad').hidden = !on;
+    if (on) document.documentElement.setAttribute('data-pad', 'on'); else document.documentElement.removeAttribute('data-pad');
+    elInput.setAttribute('inputmode', on ? 'none' : 'numeric');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '⌨️ Hide keypad' : '⌨️ Show keypad';
+  }
+  $('padToggle').addEventListener('click', function () {
+    if (kids) padPrefs.kids = !padPrefs.kids; else padPrefs.classic = !padPrefs.classic;
+    try { localStorage.setItem('numguess-pad', JSON.stringify(padPrefs)); } catch (e) {}
+    syncPad();
+    playSound('click');
+    if (!padOn()) elInput.focus();
   });
 
   loadSettings();
-  syncThemeLabel();
+  loadKids();
+  applyKidsUI();
+  renderStickers();
   reset();
+  booted = true;
 })();
 </script>
 </body>

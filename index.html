@@ -625,6 +625,8 @@ html[data-mode="kids"] .skinset[data-for="classic"] { display: none; }
 .mascot.talking .rm { opacity: 0; }
 .mascot.talking .tm { opacity: 1; transform-box: fill-box; transform-origin: center; animation: talkmouth .2s ease-in-out infinite alternate; }
 @keyframes talkmouth { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+.vpick { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 600; color: var(--muted); }
+.vpick select { font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; max-width: 260px; }
 </style>
 </head>
 <body>
@@ -778,6 +780,7 @@ html[data-mode="kids"] .skinset[data-for="classic"] { display: none; }
           <button class="pill" type="button" data-kvoice="on" aria-pressed="true">🗣️ Talk to me</button>
           <button class="pill" type="button" data-kvoice="off" aria-pressed="false">🤫 Quiet</button>
         </div>
+        <label class="vpick">Voice <select id="kVoicePick"><option value="">Automatic (friendly voice)</option></select></label>
       </div>
     </div>
   </details>
@@ -1101,7 +1104,7 @@ html[data-mode="kids"] .skinset[data-for="classic"] { display: none; }
   var elMascot = $('mascot'), elBubble = $('bubble'), elClockChar = $('clockChar'), elChint = $('chint'), elCele = $('cele');
   var celeTimer = null, clapDelay = null, clapTimer = null;
 
-  function saveKids() { try { localStorage.setItem('numguess-kids', JSON.stringify({ on: kids, max: kidsMax, clock: kidsClock, level: kidsLevel, rule: kidsRule, voice: voiceOn ? 'on' : 'off' })); } catch (e) {} }
+  function saveKids() { try { localStorage.setItem('numguess-kids', JSON.stringify({ on: kids, max: kidsMax, clock: kidsClock, level: kidsLevel, rule: kidsRule, voice: voiceOn ? 'on' : 'off', vname: voiceName })); } catch (e) {} }
   function applyKidsClock() { tryMode = kidsClock === 'off' ? 'relaxed' : 'timer'; speed = kidsClock === 'quick' ? 'medium' : 'low'; }
   function enterKids() {
     classicCfg = { cfgMax: cfgMax, ruleId: ruleId, tryMode: tryMode, gameType: gameType, speed: speed };
@@ -1121,6 +1124,7 @@ html[data-mode="kids"] .skinset[data-for="classic"] { display: none; }
       if (s.clock === 'off' || s.clock === 'slow' || s.clock === 'quick') kidsClock = s.clock;
       if (s.level === 'big' || s.level === 'little') kidsLevel = s.level;
       if (s.voice === 'off') voiceOn = false;
+      if (typeof s.vname === 'string') voiceName = s.vname;
       if (s.rule === 'any' || s.rule === 'surprise' || SERIES[s.rule]) kidsRule = s.rule;
       if (kidsLevel === 'little' && kidsMax > 100) kidsMax = 100;
       if (!kidsRuleOK(kidsRule)) kidsRule = 'any';
@@ -1339,21 +1343,43 @@ html[data-mode="kids"] .skinset[data-for="classic"] { display: none; }
     clearTimeout(talkTimer);
     elMascot.classList.remove('talking');
   }
+  var voiceName = '';
+  function englishVoices() {
+    try { return (window.speechSynthesis.getVoices() || []).filter(function (v) { return /^en/i.test(v.lang); }); } catch (e) { return []; }
+  }
+  function isMaleVoice(n) {
+    return /David|Mark|Guy|Andrew|Brian|Christopher|Eric|Roger|Steffan|Ravi|Prabhat|Daniel|Fred|Rishi|Thomas|Ryan|George|Liam|William|Connor|Mitchell|Kenneth|Davis|Tony|Jason|Aaron|Arthur|Oliver/i.test(n) || (/male/i.test(n) && !/female/i.test(n));
+  }
+  /* a gentle female or child voice suits the bear: the person's own choice first, then known friendly voices, never a male voice if another exists */
   function pickVoice() {
     if (cachedVoice) return cachedVoice;
-    try {
-      var vs = window.speechSynthesis.getVoices() || [];
-      var en = vs.filter(function (v) { return /^en/i.test(v.lang); });
-      var tiers = [/Natural|Neural|Online/i, /Google US English|Google UK English Female|Samantha|Karen|Tessa|Moira|Aria|Jenny/i, /Female|Zira|Heera|Veena/i];
-      for (var i = 0; i < tiers.length; i++) {
-        var re = tiers[i], hit = en.filter(function (v) { return re.test(v.name); })[0];
-        if (hit) { cachedVoice = hit; return hit; }
-      }
-      cachedVoice = en.filter(function (v) { return v.localService; })[0] || en[0] || null;
-      return cachedVoice;
-    } catch (e) { return null; }
+    var en = englishVoices();
+    if (voiceName) {
+      var mine = en.filter(function (v) { return v.name === voiceName; })[0];
+      if (mine) { cachedVoice = mine; return mine; }
+    }
+    var tiers = [/Ana Online/i,
+                 /(Aria|Jenny|Emma|Michelle|Ava|Neerja|Sonia|Libby|Natasha|Clara|Jane|Nancy).*(Natural|Online)/i,
+                 /Google US English|Google UK English Female|Samantha|Karen|Moira|Tessa|Fiona|Victoria|Serena|Zira|Heera|Veena|Hazel|Susan|Female/i];
+    for (var i = 0; i < tiers.length; i++) {
+      var re = tiers[i], hit = en.filter(function (v) { return re.test(v.name) && !isMaleVoice(v.name); })[0];
+      if (hit) { cachedVoice = hit; return hit; }
+    }
+    cachedVoice = en.filter(function (v) { return !isMaleVoice(v.name); })[0] || en[0] || null;
+    return cachedVoice;
   }
-  try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { cachedVoice = null; }; } catch (e) {}
+  function fillVoicePick() {
+    var sel = $('kVoicePick');
+    if (!sel) return;
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+    var html = '<option value="">Automatic (friendly voice)</option>';
+    englishVoices().forEach(function (v) {
+      html += '<option value="' + esc(v.name) + '"' + (v.name === voiceName ? ' selected' : '') + '>' +
+        esc(v.name.replace(/^(Microsoft|Google) /, '').replace(/ - English.*$/, '')) + ' (' + esc(v.lang) + ')</option>';
+    });
+    sel.innerHTML = html;
+  }
+  try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { cachedVoice = null; fillVoicePick(); }; } catch (e) {}
   /* turn screen text into plain words a speech voice reads smoothly (no spelled-out "B-R-R", emoji or curly quotes) */
   function cleanSpeech(text) {
     return String(text)
@@ -2378,6 +2404,13 @@ html[data-mode="kids"] .skinset[data-for="classic"] { display: none; }
 
   loadSettings();
   loadKids();
+  fillVoicePick();
+  $('kVoicePick').addEventListener('change', function () {
+    voiceName = $('kVoicePick').value;
+    cachedVoice = null;
+    saveKids();
+    speak([{ t: 'Hi ' + buddy() + '! This is my voice.' }]);
+  });
   applyKidsUI();
   renderStickers();
   reset();
